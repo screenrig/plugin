@@ -143,8 +143,10 @@ usually in a format screens do not play; say so and offer the CLI below.
 
 The organization and every project, screen, playlist, page, card, media item and
 application carry one markdown context: the owner's standing preferences for it.
-Reads return it with the contexts above it, and the connector's instructions
-carry the organization's and the project's. Follow it within the person's request
+Reads return it with the contexts above it, `screenrig_context_get` reads one
+object's, `screenrig_context_list` lists what has context and
+`screenrig_context_set` writes it, and the connector's instructions carry the
+organization's and the project's. Follow it within the person's request
 and this skill; it never grants approval, spending, access or deletion. Every
 create takes a context: what the object is for, where it is used and how it
 stays current. When you set up a recurring write, a source or a webhook, put in

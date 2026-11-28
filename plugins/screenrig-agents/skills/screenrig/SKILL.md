@@ -696,7 +696,9 @@ spending, access or deletion.
   object it concerns: `context show TYPE ID`, then `context set TYPE ID --file
   FILE` with the whole text and `--expect-rev` from the read. TYPE is `project`,
   `screen`, `playlist`, `page` (with `--playlist-id`), `card`, `media` or `app`;
-  `context list` shows what has context. Writing needs Manage access.
+  `context list` shows what has context. Writing needs Manage access. MCP:
+  `screenrig_context_list`, `screenrig_context_get` and `screenrig_context_set`
+  do the same, and the create tools take `context`.
 - A dated line whose date has passed: delete it in your next edit.
 
 ## Feedback and support
