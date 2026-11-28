@@ -3,32 +3,28 @@ import { createRequire as screenrigCreateRequire } from "node:module";
 const require = screenrigCreateRequire(import.meta.url);
 import {
   FEED_REPEATABLE_FLAGS
-} from "./chunk-HYJEY2BB.js";
+} from "./chunk-RDX27ESA.js";
 import {
   Command,
   CommanderError,
   Option,
   nonnegativeInteger
-} from "./chunk-BC22436H.js";
-import {
-  handleVersion
-} from "./chunk-PHJTEVAY.js";
-import "./chunk-TW2MCKG3.js";
+} from "./chunk-VU3UF4GZ.js";
 import {
   LOG_SINK_DEGRADED_CODE,
+  handleVersion,
   logSinkDegradedWarning
-} from "./chunk-WNIYUKRT.js";
+} from "./chunk-UHSWCG75.js";
+import "./chunk-TW2MCKG3.js";
 import {
   clearResultContext,
+  errorEnvelope,
   formatResultContext,
   processRuntime,
-  resultContext
-} from "./chunk-VOP4HZDE.js";
-import {
-  errorEnvelope,
+  resultContext,
   successEnvelope
-} from "./chunk-WGSL6XLA.js";
-import "./chunk-VFFQLBFC.js";
+} from "./chunk-QCWSEEZI.js";
+import "./chunk-ZWSK5BSJ.js";
 import {
   CLI_VERSION,
   cliDistribution
@@ -45,12 +41,12 @@ import {
   commandExamples,
   commandNotes,
   commandRelationships
-} from "./chunk-LP3COSQP.js";
-import "./chunk-HDVYFQ4M.js";
-import "./chunk-IZRCMRT5.js";
-import "./chunk-PPW4GZSH.js";
+} from "./chunk-Y7ESIVPC.js";
+import "./chunk-NXWFFBOJ.js";
 import "./chunk-IYX5JHXW.js";
+import "./chunk-IZRCMRT5.js";
 import "./chunk-TXFBSTEK.js";
+import "./chunk-TGOX7EWB.js";
 import {
   CliError,
   ExitCode,
@@ -59,25 +55,12 @@ import {
   renderProblem,
   usageError,
   withDefaultHint
-} from "./chunk-F5GLHZXQ.js";
+} from "./chunk-MFDZKP4M.js";
 import "./chunk-3FYAGULW.js";
 
 // dist/cli-errors.js
 function commandError(error, command) {
   const path = commandPath(command).join(" ");
-  const has = (flag) => command.args.some((arg) => arg === "--".concat(flag) || arg.startsWith("--".concat(flag, "=")));
-  if (path.startsWith("comment ")) {
-    if (command.commands.length)
-      throw usageError("comment commands require screen <id> or playlist <id>.");
-    if (has("expect-rev"))
-      throw usageError("comment commands do not take --expect-rev; last write wins and does not bump revision.");
-    if (has("page") && command.name() === "screen")
-      throw usageError("comment screen commands do not take --page; use comment playlist <id> --page PAGE_ID.");
-    if (has("value-base64"))
-      throw usageError("comment set requires --json-value or --file.");
-    if (error.code === "commander.conflictingOption")
-      throw usageError("comment set requires exactly one of --json-value or --file.");
-  }
   switch (error.code) {
     case "commander.invalidArgument": {
       const option = command.options.find((candidate) => candidate.argChoices && error.message.startsWith("error: option '".concat(candidate.flags, "'")));
@@ -149,15 +132,15 @@ function registerGlobalOptions(root) {
 
 // dist/cli-commands/index.js
 var COMMAND_BUNDLES = {
-  account: () => import("./account-HN6HIGVQ.js"),
-  ads: () => import("./ads-NGRX5QR6.js"),
-  media: () => import("./media-V2T4YN24.js"),
-  playlists: () => import("./playlists-55BZIITT.js"),
-  screens: () => import("./screens-C3LXL3S6.js"),
-  monitoring: () => import("./monitoring-MAWC5WZ4.js"),
-  integrations: () => import("./integrations-DK5XSBBX.js"),
-  migrate: () => import("./migrate-4FKI3KKC.js"),
-  docs: () => import("./docs-NY6Y7EP2.js")
+  account: () => import("./account-ZIAPFQTP.js"),
+  ads: () => import("./ads-TGGUQUBT.js"),
+  media: () => import("./media-MWJKML2N.js"),
+  playlists: () => import("./playlists-OOUVQT3K.js"),
+  screens: () => import("./screens-INHFNLGB.js"),
+  monitoring: () => import("./monitoring-M3UJAYDY.js"),
+  integrations: () => import("./integrations-QCGDQP2Z.js"),
+  migrate: () => import("./migrate-FVNDIVOY.js"),
+  docs: () => import("./docs-4ZACBLFM.js")
 };
 var TOP_LEVEL_COMMANDS = {
   project: "account",
@@ -186,10 +169,9 @@ var TOP_LEVEL_COMMANDS = {
   background: "playlists",
   source: "media",
   connection: "integrations",
-  comment: "playlists",
   operations: "monitoring",
   events: "monitoring",
-  notes: "account",
+  context: "account",
   playback: "monitoring",
   webhooks: "integrations",
   notifications: "integrations",
@@ -416,7 +398,7 @@ async function executeCommand(argv, runtime) {
     }
   }
   if (tree.helpRequested()) {
-    const { registerGuidance } = await import("./register-guidance-HNVK4P4F.js");
+    const { registerGuidance } = await import("./register-guidance-S5YM4ECY.js");
     registerGuidance(tree.root);
     const help = describeHelp(tree.selected(), tree.inventoryRequested());
     return { envelope: successEnvelope(help), exitCode: ExitCode.Success, human: help.usage, output: "help" };
