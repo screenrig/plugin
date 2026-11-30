@@ -117,11 +117,12 @@ function olderThanPublished(installed, published) {
   return false;
 }
 
+function isLoopbackHttpUrl(url) {
+  return url.protocol === "http:" && (url.hostname === "127.0.0.1" || url.hostname === "localhost");
+}
+
 function allowedMarketplaceUrl(url) {
-  if (url.protocol === "file:") {
-    return true;
-  }
-  if (url.protocol === "http:" && (url.hostname === "127.0.0.1" || url.hostname === "localhost")) {
+  if (isLoopbackHttpUrl(url)) {
     return true;
   }
   // Only this repository's own published files; a redirect is checked again.
@@ -142,14 +143,6 @@ function fetchUrl(urlString, redirects) {
       reject(new Error("unavailable"));
       return;
     }
-    if (url.protocol === "file:") {
-      try {
-        resolve(fs.readFileSync(url, "utf8"));
-      } catch {
-        reject(new Error("unavailable"));
-      }
-      return;
-    }
     const remaining = redirects === undefined ? 3 : redirects;
     const transport = url.protocol === "https:" ? https : http;
     const request = transport.get(
@@ -162,7 +155,18 @@ function fetchUrl(urlString, redirects) {
         const status = response.statusCode || 0;
         if (status >= 300 && status < 400 && response.headers.location && remaining > 0) {
           response.resume();
-          fetchUrl(new URL(response.headers.location, url).href, remaining - 1).then(resolve, reject);
+          let nextUrl;
+          try {
+            nextUrl = new URL(response.headers.location, url);
+          } catch {
+            reject(new Error("unavailable"));
+            return;
+          }
+          if (!(nextUrl.protocol === "https:" || isLoopbackHttpUrl(nextUrl)) || !allowedMarketplaceUrl(nextUrl)) {
+            reject(new Error("unavailable"));
+            return;
+          }
+          fetchUrl(nextUrl.href, remaining - 1).then(resolve, reject);
           return;
         }
         if (status !== 200) {

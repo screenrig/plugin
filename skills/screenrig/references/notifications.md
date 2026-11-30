@@ -7,16 +7,19 @@ POSTs a signed webhook: the same conditions, hold, `--tag` scope, snooze and
 mutes, one notice per outage and screen, and a recovery notice only after that
 channel's own first notice went out.
 
-| Flag | Credential the user supplies | Notes |
+| Flag | Stdin value (`-`) the user supplies | Notes |
 | --- | --- | --- |
-| `--slack URL` | A Slack incoming webhook URL (`hooks.slack.com/services/...`) | Posts a Block Kit card |
-| `--teams URL` | The URL of a Teams Workflows webhook (the "When a Teams webhook request is received" trigger) | Posts an Adaptive Card. Office 365 connector URLs are retired and refused |
-| `--pagerduty KEY` | An Events API v2 routing key (32 characters) | Triggers one incident per outage and screen and resolves it on recovery; `crashing` triggers an incident a person resolves |
-| `--telegram TOKEN --telegram-chat CHAT_ID` | A bot token and the chat id (`-1001234567890`) or `@channelname` | Posts an HTML message |
+| `--slack -` | A Slack incoming webhook URL (`hooks.slack.com/services/...`) | Posts a Block Kit card |
+| `--teams -` | The URL of a Teams Workflows webhook (the "When a Teams webhook request is received" trigger) | Posts an Adaptive Card. Office 365 connector URLs are retired and refused |
+| `--pagerduty -` | An Events API v2 routing key (32 characters) | Triggers one incident per outage and screen and resolves it on recovery; `crashing` triggers an incident a person resolves |
+| `--telegram - --telegram-chat CHAT_ID` | A bot token on stdin and the chat id (`-1001234567890`) or `@channelname` | Posts an HTML message |
 
-Each needs `--conditions`. Never put the credential on the command line where
-the user's shell history keeps it: use `-` and pipe it in, as in
-`printf '%s\n' "$URL" | screenrig notifications create --slack - --conditions screen_offline`.
+Each needs `--conditions`. Never put the webhook URL, routing key or bot token
+inline on the command line where shell history and process lists keep it: use
+`-` and pipe one line via stdin, as in
+`printf '%s\n' "$URL" | screenrig notifications create --slack - --conditions screen_offline`
+or
+`printf '%s\n' "$VALUE" | screenrig notifications create --telegram - --telegram-chat CHAT_ID --conditions screen_offline`.
 The credential is sealed and never shown again; `notifications show ID` gives a
 masked `destination_hint` (`https://hooks.slack.com/…/x9Zq`, or `…a1b2` for a key
 or token) and, for Telegram, `telegram_chat_id`. Replace it with

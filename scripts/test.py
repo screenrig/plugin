@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import contextlib
 import copy
+import http.server
 import importlib.util
 import io
 import json
@@ -20,11 +21,11 @@ import stat
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from urllib.parse import urljoin, urlsplit, parse_qs, parse_qsl
-from urllib.request import pathname2url
+from urllib.parse import urlsplit, parse_qs, parse_qsl
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
@@ -58,6 +59,47 @@ def without(names: tuple[str, ...], **extra: str) -> dict[str, str]:
     env = {key: value for key, value in os.environ.items() if key not in names}
     env.update(extra)
     return env
+
+
+@contextlib.contextmanager
+def marketplace_http_server(routes: dict[str, Path | tuple[int, str, dict[str, str]]]):
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            target = routes.get(self.path)
+            if target is None:
+                self.send_response(404)
+                self.end_headers()
+                return
+            if isinstance(target, Path):
+                body = target.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            status, body_text, headers = target
+            body = body_text.encode("utf-8")
+            self.send_response(status)
+            for key, value in headers.items():
+                self.send_header(key, value)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, format: str, *args: object) -> None:
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        host, port = server.server_address
+        yield f"http://{host}:{port}"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
 
 
 # The package-relative launcher.
@@ -337,35 +379,36 @@ process.stdout.write(JSON.stringify({ok:true,data,warnings:[]})+"\\n");
             host = bin_dir / "claude"
             host.write_text("#!" + node + '\nprocess.stdout.write(require("fs").readFileSync(process.env.TEST_REGISTRY).toString());\n')
             host.chmod(0o755)
-            environment = without(FRESHNESS_VARS, PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}", TEST_REGISTRY=str(registry),
-                                  TEST_CALLS=str(calls), SCREENRIG_PUBLISHED_MARKETPLACE_URL=marketplace.as_uri())
+            with marketplace_http_server({"/marketplace.json": marketplace}) as base_url:
+                environment = without(FRESHNESS_VARS, PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}", TEST_REGISTRY=str(registry),
+                                      TEST_CALLS=str(calls), SCREENRIG_PUBLISHED_MARKETPLACE_URL=f"{base_url}/marketplace.json")
 
-            def run(*args):
-                return subprocess.run(["node", str(script), "--host", "claude", *args],
-                                      env=environment, text=True, capture_output=True, timeout=30)
+                def run(*args):
+                    return subprocess.run(["node", str(script), "--host", "claude", *args],
+                                          env=environment, text=True, capture_output=True, timeout=30)
 
-            for marketplace_name, action in (("Claude-Plugins Official", "ready"), ("screenrig", "refresh")):
-                calls.unlink(missing_ok=True)
-                write_json(registry, [{"id": f"screenrig@{marketplace_name}", "installPath": str(root)}])
-                result = run("--bootstrap", "--json")
-                self.assertEqual(result.returncode, 0, result.stderr)
-                data = json.loads(result.stdout)["data"]
-                self.assertEqual(data["registration"], {"host": "claude", "marketplace": marketplace_name, "source": "plugin_list"})
-                self.assertEqual(data["action"], action)
-                self.assertNotIn("next", data)
-                if action == "refresh":
-                    self.assertEqual(data["host"], "claude")
-                    self.assertEqual(data["plugin_id"], "screenrig@screenrig")
-                    self.assertEqual(data["marketplace_url"], "https://github.com/screenrig/plugin")
-                if action == "ready":
-                    self.assertEqual(data["freshness"]["updates_from"], marketplace_name)
-                    self.assertFalse(data["freshness"]["stale"])
-                result = run("--run", "version")
-                self.assertEqual(result.returncode, 0, result.stderr)
-                sources = {json.loads(line)["source"] for line in calls.read_text().splitlines()
-                           if "version" in json.loads(line)["args"]}
-                expected = "claude/claude-plugins-official" if action == "ready" else "claude/screenrig"
-                self.assertIn(expected, sources)
+                for marketplace_name, action in (("Claude-Plugins Official", "ready"), ("screenrig", "refresh")):
+                    calls.unlink(missing_ok=True)
+                    write_json(registry, [{"id": f"screenrig@{marketplace_name}", "installPath": str(root)}])
+                    result = run("--bootstrap", "--json")
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    data = json.loads(result.stdout)["data"]
+                    self.assertEqual(data["registration"], {"host": "claude", "marketplace": marketplace_name, "source": "plugin_list"})
+                    self.assertEqual(data["action"], action)
+                    self.assertNotIn("next", data)
+                    if action == "refresh":
+                        self.assertEqual(data["host"], "claude")
+                        self.assertEqual(data["plugin_id"], "screenrig@screenrig")
+                        self.assertEqual(data["marketplace_url"], "https://github.com/screenrig/plugin")
+                    if action == "ready":
+                        self.assertEqual(data["freshness"]["updates_from"], marketplace_name)
+                        self.assertFalse(data["freshness"]["stale"])
+                    result = run("--run", "version")
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    sources = {json.loads(line)["source"] for line in calls.read_text().splitlines()
+                               if "version" in json.loads(line)["args"]}
+                    expected = "claude/claude-plugins-official" if action == "ready" else "claude/screenrig"
+                    self.assertIn(expected, sources)
 
     def test_hermes_install_record_registers_and_never_refreshes(self) -> None:
         """Hermes records its installs in plugins/.install-metadata.json; that
@@ -393,30 +436,31 @@ process.stdout.write(JSON.stringify({ok:true,data,warnings:[]})+"\\n");
             marketplace, calls = tmp / "marketplace.json", tmp / "calls.jsonl"
             write_json(marketplace, {"plugins": [{"version": "26.11.5"}]})
             # No claude, codex or grok on PATH: only the install record can register this copy.
-            environment = without(FRESHNESS_VARS, PATH=str(Path(node).parent), TEST_CALLS=str(calls),
-                                  SCREENRIG_PUBLISHED_MARKETPLACE_URL=marketplace.as_uri())
+            with marketplace_http_server({"/marketplace.json": marketplace}) as base_url:
+                environment = without(FRESHNESS_VARS, PATH=str(Path(node).parent), TEST_CALLS=str(calls),
+                                      SCREENRIG_PUBLISHED_MARKETPLACE_URL=f"{base_url}/marketplace.json")
 
-            def run(*args):
-                return subprocess.run([node, str(script), *args], env=environment, text=True,
-                                      capture_output=True, timeout=30)
+                def run(*args):
+                    return subprocess.run([node, str(script), *args], env=environment, text=True,
+                                          capture_output=True, timeout=30)
 
-            result = run("--host", "hermes", "--run", "version")
-            self.assertEqual(result.returncode, 78, result.stdout + result.stderr)
-            self.assertEqual(json.loads(result.stdout)["data"]["action"], "install")
-            write_json(plugins / ".install-metadata.json", {"screenrig": {
-                "pinned": False, "revision": "0" * 40, "source": "https://github.com/screenrig/plugin.git#plugins/screenrig-agents",
-                "catalog": {"name": "screenrig", "repo": "https://github.com/screenrig/plugin", "tier": "community"}}})
-            for host in (["--host", "hermes"], []):
-                calls.unlink(missing_ok=True)
-                result = run(*host, "--bootstrap", "--json")
-                self.assertEqual(result.returncode, 0, result.stderr)
-                data = json.loads(result.stdout)["data"]
-                self.assertEqual(data["registration"], {"host": "hermes", "marketplace": "catalog", "source": "install_record"})
-                self.assertEqual(data["action"], "ready")
-                self.assertEqual(data["freshness"]["updates_from"], "catalog")
-                result = run(*host, "--run", "version")
-                self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertIn("hermes/catalog", {json.loads(line)["source"] for line in calls.read_text().splitlines()})
+                result = run("--host", "hermes", "--run", "version")
+                self.assertEqual(result.returncode, 78, result.stdout + result.stderr)
+                self.assertEqual(json.loads(result.stdout)["data"]["action"], "install")
+                write_json(plugins / ".install-metadata.json", {"screenrig": {
+                    "pinned": False, "revision": "0" * 40, "source": "https://github.com/screenrig/plugin.git#plugins/screenrig-agents",
+                    "catalog": {"name": "screenrig", "repo": "https://github.com/screenrig/plugin", "tier": "community"}}})
+                for host in (["--host", "hermes"], []):
+                    calls.unlink(missing_ok=True)
+                    result = run(*host, "--bootstrap", "--json")
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    data = json.loads(result.stdout)["data"]
+                    self.assertEqual(data["registration"], {"host": "hermes", "marketplace": "catalog", "source": "install_record"})
+                    self.assertEqual(data["action"], "ready")
+                    self.assertEqual(data["freshness"]["updates_from"], "catalog")
+                    result = run(*host, "--run", "version")
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("hermes/catalog", {json.loads(line)["source"] for line in calls.read_text().splitlines()})
 
     def test_bootstrap_registration_reuse_and_exact_command(self) -> None:
         node = subprocess.check_output(["node", "-p", "process.execPath"], text=True).strip()
@@ -460,133 +504,134 @@ process.exitCode=code;
             host.chmod(0o755)
             for name in ("codex", "grok"):
                 install_copy(host, bin_dir / name)
-            environment = without(FRESHNESS_VARS, PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
-                                  TEST_REGISTRY=str(registry), TEST_GROK_CONFIG=str(grok_config), TEST_CALLS=str(calls), TEST_AGENT_STATE="active",
-                                  SCREENRIG_PUBLISHED_MARKETPLACE_URL=marketplace.as_uri())
-            def run(*args):
-                return subprocess.run(["node", str(script), "--host", "claude", *args],
-                                      env=environment, text=True, capture_output=True, timeout=30)
-            for entries in ([], [{"id": "screenrig@screenrig", "enabled": False, "installPath": str(root)}],
-                            [{"id": "screenrig@screenrig", "installPath": str(tmp / "other")} ]):
-                write_json(registry, entries)
-                result = run("--bootstrap", "--json")
+            with marketplace_http_server({"/marketplace.json": marketplace}) as base_url:
+                environment = without(FRESHNESS_VARS, PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
+                                      TEST_REGISTRY=str(registry), TEST_GROK_CONFIG=str(grok_config), TEST_CALLS=str(calls), TEST_AGENT_STATE="active",
+                                      SCREENRIG_PUBLISHED_MARKETPLACE_URL=f"{base_url}/marketplace.json")
+                def run(*args):
+                    return subprocess.run(["node", str(script), "--host", "claude", *args],
+                                          env=environment, text=True, capture_output=True, timeout=30)
+                for entries in ([], [{"id": "screenrig@screenrig", "enabled": False, "installPath": str(root)}],
+                                [{"id": "screenrig@screenrig", "installPath": str(tmp / "other")} ]):
+                    write_json(registry, entries)
+                    result = run("--bootstrap", "--json")
+                    data = json.loads(result.stdout)["data"]
+                    self.assertEqual(data["action"], "install")
+                    self.assertEqual(data["host"], "claude")
+                    self.assertEqual(data["plugin_id"], "screenrig@screenrig")
+                    self.assertEqual(data["marketplace_url"], "https://github.com/screenrig/plugin")
+                    self.assertNotIn("next", data)
+                    self.assertFalse(calls.exists(), "Unregistered packages must not invoke any CLI")
+                    result = run("--run", "pair")
+                    self.assertEqual(result.returncode, 78)
+                    self.assertFalse(calls.exists())
+                write_json(registry, [{"id": "screenrig@screenrig", "enabled": True, "installPath": str(root)}])
+                preload = tmp / "affected-runtime.cjs"
+                for version in ("22.23.3", "24.22.0", "25.9.0", "26.12.0", "26.13.0-rc.1"):
+                    preload.write_text('Object.defineProperty(process.versions, "node", {value: '
+                                       + json.dumps(version) + '});\n')
+                    result = subprocess.run([node, "--require", str(preload), str(script),
+                                             "--host", "claude", "--run", "version"],
+                                            env=environment, text=True, capture_output=True, timeout=30)
+                    self.assertEqual(result.returncode, 69, result.stderr)
+                    self.assertFalse(calls.exists(), "Affected runtimes must not invoke the bundled CLI")
+                config = tmp / "customer-config.json"
+                write_json(config, {"sentinel": "existing connection"})
+                saved = config.read_bytes()
+                write_json(marketplace, {"plugins": [{"version": "26.10.2"}]})
+                result = run("--bootstrap", "--json", "--config", str(config))
+                self.assertEqual(result.returncode, 0, result.stderr)
                 data = json.loads(result.stdout)["data"]
-                self.assertEqual(data["action"], "install")
+                self.assertEqual(data["action"], "refresh")
                 self.assertEqual(data["host"], "claude")
                 self.assertEqual(data["plugin_id"], "screenrig@screenrig")
                 self.assertEqual(data["marketplace_url"], "https://github.com/screenrig/plugin")
                 self.assertNotIn("next", data)
-                self.assertFalse(calls.exists(), "Unregistered packages must not invoke any CLI")
-                result = run("--run", "pair")
-                self.assertEqual(result.returncode, 78)
-                self.assertFalse(calls.exists())
-            write_json(registry, [{"id": "screenrig@screenrig", "enabled": True, "installPath": str(root)}])
-            preload = tmp / "affected-runtime.cjs"
-            for version in ("22.23.3", "24.22.0", "25.9.0", "26.12.0", "26.13.0-rc.1"):
-                preload.write_text('Object.defineProperty(process.versions, "node", {value: '
-                                   + json.dumps(version) + '});\n')
-                result = subprocess.run([node, "--require", str(preload), str(script),
-                                         "--host", "claude", "--run", "version"],
-                                        env=environment, text=True, capture_output=True, timeout=30)
-                self.assertEqual(result.returncode, 69, result.stderr)
-                self.assertFalse(calls.exists(), "Affected runtimes must not invoke the bundled CLI")
-            config = tmp / "customer-config.json"
-            write_json(config, {"sentinel": "existing connection"})
-            saved = config.read_bytes()
-            write_json(marketplace, {"plugins": [{"version": "26.10.2"}]})
-            result = run("--bootstrap", "--json", "--config", str(config))
-            self.assertEqual(result.returncode, 0, result.stderr)
-            data = json.loads(result.stdout)["data"]
-            self.assertEqual(data["action"], "refresh")
-            self.assertEqual(data["host"], "claude")
-            self.assertEqual(data["plugin_id"], "screenrig@screenrig")
-            self.assertEqual(data["marketplace_url"], "https://github.com/screenrig/plugin")
-            self.assertNotIn("next", data)
-            self.assertEqual([json.loads(line) for line in calls.read_text().splitlines()],
-                             [["version"], ["--json", "version"]])
-            self.assertEqual(config.read_bytes(), saved)
-            write_json(marketplace, {"plugins": [{"version": "26.10.1"}]})
-            result = run("--bootstrap", "--json", "--config", str(tmp / "customer-config.json"))
-            self.assertEqual(result.returncode, 0, result.stderr)
-            data = json.loads(result.stdout)["data"]
-            self.assertEqual(data["action"], "ready")
-            self.assertNotIn("next", data)
-            self.assertEqual(data["registration"], {"host": "claude", "marketplace": "screenrig", "source": "plugin_list"})
-            self.assertEqual(data["launcher"], str(script.with_name("screenrig")))
-            recorded = [json.loads(line) for line in calls.read_text().splitlines()]
-            self.assertFalse(any("enroll" in args for args in recorded))
-            for args in recorded:
-                if "doctor" in args or "agent" in args or "project" in args:
-                    self.assertEqual(args[-2:], ["--config", str(tmp / "customer-config.json")])
-            environment["TEST_AGENT_STATE"] = "not_enrolled"
-            result = run("--bootstrap", "--json")
-            self.assertEqual(json.loads(result.stdout)["data"]["action"], "enroll")
-            for state, action in (
-                ({"status":"disconnected","credential_accepted":False,"local_cleanup_required":True,
-                  "next":{"command":"screenrig agent disconnect --yes","reason":"Clean up rejected credential."}}, "reconnect"),
-                ({"status":"connecting","next":{"command":"screenrig agent status","reason":"Continue pending connection."}}, "resume"),
-                ({"status":"connecting","login_id":"login_AAAAAAAAAAAAAAAAAAAAAA",
-                  "next":{"command":"screenrig login --resume login_AAAAAAAAAAAAAAAAAAAAAA",
-                          "argv":["login","--resume","login_AAAAAAAAAAAAAAAAAAAAAA"],
-                          "reason":"After the person approves the sign-in, this stores its tokens."}}, "resume"),
-                ({"status":"unknown"}, "reconnect"),
-            ):
-                environment["TEST_AGENT_JSON"] = json.dumps(state)
-                result = run("--bootstrap", "--json")
-                data = json.loads(result.stdout)["data"]
-                self.assertEqual(data["action"], action)
-                self.assertNotIn("next", data)
-                self.assertEqual(data["agent"], state, "Saved connection data must remain available as diagnostics")
-            environment.pop("TEST_AGENT_JSON")
-            environment["TEST_PENDING"] = "1"
-            result = run("--bootstrap", "--json")
-            self.assertEqual(json.loads(result.stdout)["data"]["action"], "resume")
-            data = json.loads(result.stdout)["data"]
-            self.assertNotIn("next", data)
-            self.assertEqual(data["doctor"]["checks"][0]["next"]["command"], "screenrig agent enroll")
-            environment.pop("TEST_PENDING")
-            environment["TEST_DOCTOR_MODE"] = "media"
-            result = run("--bootstrap", "--json")
-            self.assertEqual(result.returncode, 0)
-            self.assertEqual(json.loads(result.stdout)["data"]["action"], "enroll")
-            self.assertEqual(json.loads(result.stdout)["warnings"][0]["code"], "media_tools_missing")
-            environment["TEST_DOCTOR_MODE"] = "core"
-            result = run("--bootstrap", "--json")
-            self.assertEqual(result.returncode, 5)
-            self.assertEqual(json.loads(result.stdout)["data"]["action"], "repair")
-            environment["TEST_DOCTOR_MODE"] = "error"
-            result = run("--bootstrap", "--json")
-            self.assertEqual(result.returncode, 2)
-            self.assertEqual(json.loads(result.stdout)["error"], {"code":"config_invalid","detail":"Fix the selected configuration."})
-            environment.pop("TEST_DOCTOR_MODE")
-            for name, entries in (
-                ("codex", {"installed":[{"pluginId":"screenrig@screenrig","enabled":True,"installed":True,"source":{"path":str(root)}}]}),
-                ("grok", [{"status":"installed","name":"screenrig","path":str(root)}]),
-            ):
-                write_json(registry, entries)
-                result = subprocess.run(["node", str(script), "--host", name, "--bootstrap", "--json"],
-                                        env=environment, text=True, capture_output=True, timeout=30)
+                self.assertEqual([json.loads(line) for line in calls.read_text().splitlines()],
+                                 [["version"], ["--json", "version"]])
+                self.assertEqual(config.read_bytes(), saved)
+                write_json(marketplace, {"plugins": [{"version": "26.10.1"}]})
+                result = run("--bootstrap", "--json", "--config", str(tmp / "customer-config.json"))
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual(json.loads(result.stdout)["data"]["registration"]["host"], name)
-            for policy in ('[plugins]\ndisabled=["screenrig"]', "[plugins]\ndisabled=[\n# ] policy\n'user/id/screenrig',\n]", '[plugins]\ndisabled=[broken]'):
-                grok_config.write_text(policy)
-                before = calls.read_text()
-                result = subprocess.run(["node", str(script), "--host", "grok", "--run", "version"], env=environment, text=True, capture_output=True, timeout=30)
-                self.assertEqual(result.returncode, 78)
-                self.assertEqual(calls.read_text(), before)
-            grok_config.write_text('[plugins]\ndisabled=["another"]')
-            write_json(registry, [{"id":"screenrig@screenrig","installPath":str(root)}])
-            # An explicitly selected missing host must not borrow another host's root.
-            (bin_dir / "codex").unlink()
-            isolated = {**environment, "PATH": str(bin_dir), "CLAUDE_PLUGIN_ROOT": str(root)}
-            result = subprocess.run([node, str(script), "--host", "codex", "--run", "synthetic"],
-                                    env=isolated, text=True, capture_output=True, timeout=30)
-            self.assertEqual(result.returncode, 78, result.stderr)
-            result = run("--config", str(tmp / "customer-config.json"), "--run", "synthetic", "a value with spaces")
-            self.assertEqual(result.returncode, 7)
-            self.assertEqual(json.loads(result.stdout)["error"]["code"], "synthetic_exit")
-            self.assertEqual(json.loads(calls.read_text().splitlines()[-1]),
-                             ["synthetic", "a value with spaces", "--config", str(tmp / "customer-config.json")])
+                data = json.loads(result.stdout)["data"]
+                self.assertEqual(data["action"], "ready")
+                self.assertNotIn("next", data)
+                self.assertEqual(data["registration"], {"host": "claude", "marketplace": "screenrig", "source": "plugin_list"})
+                self.assertEqual(data["launcher"], str(script.with_name("screenrig")))
+                recorded = [json.loads(line) for line in calls.read_text().splitlines()]
+                self.assertFalse(any("enroll" in args for args in recorded))
+                for args in recorded:
+                    if "doctor" in args or "agent" in args or "project" in args:
+                        self.assertEqual(args[-2:], ["--config", str(tmp / "customer-config.json")])
+                environment["TEST_AGENT_STATE"] = "not_enrolled"
+                result = run("--bootstrap", "--json")
+                self.assertEqual(json.loads(result.stdout)["data"]["action"], "enroll")
+                for state, action in (
+                    ({"status":"disconnected","credential_accepted":False,"local_cleanup_required":True,
+                      "next":{"command":"screenrig agent disconnect --yes","reason":"Clean up rejected credential."}}, "reconnect"),
+                    ({"status":"connecting","next":{"command":"screenrig agent status","reason":"Continue pending connection."}}, "resume"),
+                    ({"status":"connecting","login_id":"login_AAAAAAAAAAAAAAAAAAAAAA",
+                      "next":{"command":"screenrig login --resume login_AAAAAAAAAAAAAAAAAAAAAA",
+                              "argv":["login","--resume","login_AAAAAAAAAAAAAAAAAAAAAA"],
+                              "reason":"After the person approves the sign-in, this stores its tokens."}}, "resume"),
+                    ({"status":"unknown"}, "reconnect"),
+                ):
+                    environment["TEST_AGENT_JSON"] = json.dumps(state)
+                    result = run("--bootstrap", "--json")
+                    data = json.loads(result.stdout)["data"]
+                    self.assertEqual(data["action"], action)
+                    self.assertNotIn("next", data)
+                    self.assertEqual(data["agent"], state, "Saved connection data must remain available as diagnostics")
+                environment.pop("TEST_AGENT_JSON")
+                environment["TEST_PENDING"] = "1"
+                result = run("--bootstrap", "--json")
+                self.assertEqual(json.loads(result.stdout)["data"]["action"], "resume")
+                data = json.loads(result.stdout)["data"]
+                self.assertNotIn("next", data)
+                self.assertEqual(data["doctor"]["checks"][0]["next"]["command"], "screenrig agent enroll")
+                environment.pop("TEST_PENDING")
+                environment["TEST_DOCTOR_MODE"] = "media"
+                result = run("--bootstrap", "--json")
+                self.assertEqual(result.returncode, 0)
+                self.assertEqual(json.loads(result.stdout)["data"]["action"], "enroll")
+                self.assertEqual(json.loads(result.stdout)["warnings"][0]["code"], "media_tools_missing")
+                environment["TEST_DOCTOR_MODE"] = "core"
+                result = run("--bootstrap", "--json")
+                self.assertEqual(result.returncode, 5)
+                self.assertEqual(json.loads(result.stdout)["data"]["action"], "repair")
+                environment["TEST_DOCTOR_MODE"] = "error"
+                result = run("--bootstrap", "--json")
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(json.loads(result.stdout)["error"], {"code":"config_invalid","detail":"Fix the selected configuration."})
+                environment.pop("TEST_DOCTOR_MODE")
+                for name, entries in (
+                    ("codex", {"installed":[{"pluginId":"screenrig@screenrig","enabled":True,"installed":True,"source":{"path":str(root)}}]}),
+                    ("grok", [{"status":"installed","name":"screenrig","path":str(root)}]),
+                ):
+                    write_json(registry, entries)
+                    result = subprocess.run(["node", str(script), "--host", name, "--bootstrap", "--json"],
+                                            env=environment, text=True, capture_output=True, timeout=30)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(json.loads(result.stdout)["data"]["registration"]["host"], name)
+                for policy in ('[plugins]\ndisabled=["screenrig"]', "[plugins]\ndisabled=[\n# ] policy\n'user/id/screenrig',\n]", '[plugins]\ndisabled=[broken]'):
+                    grok_config.write_text(policy)
+                    before = calls.read_text()
+                    result = subprocess.run(["node", str(script), "--host", "grok", "--run", "version"], env=environment, text=True, capture_output=True, timeout=30)
+                    self.assertEqual(result.returncode, 78)
+                    self.assertEqual(calls.read_text(), before)
+                grok_config.write_text('[plugins]\ndisabled=["another"]')
+                write_json(registry, [{"id":"screenrig@screenrig","installPath":str(root)}])
+                # An explicitly selected missing host must not borrow another host's root.
+                (bin_dir / "codex").unlink()
+                isolated = {**environment, "PATH": str(bin_dir), "CLAUDE_PLUGIN_ROOT": str(root)}
+                result = subprocess.run([node, str(script), "--host", "codex", "--run", "synthetic"],
+                                        env=isolated, text=True, capture_output=True, timeout=30)
+                self.assertEqual(result.returncode, 78, result.stderr)
+                result = run("--config", str(tmp / "customer-config.json"), "--run", "synthetic", "a value with spaces")
+                self.assertEqual(result.returncode, 7)
+                self.assertEqual(json.loads(result.stdout)["error"]["code"], "synthetic_exit")
+                self.assertEqual(json.loads(calls.read_text().splitlines()[-1]),
+                                 ["synthetic", "a value with spaces", "--config", str(tmp / "customer-config.json")])
 
     def test_detect_and_refresh(self) -> None:
         errors: list[str] = []
@@ -597,9 +642,6 @@ process.exitCode=code;
                 errors.append(f"canonical helper is missing fact: {fact}")
         if "SCREENRIG_TOKEN" in text or "npm i -g" in text:
             errors.append("canonical helper must not mention tokens or a global npm install")
-
-        def file_url(path: Path) -> str:
-            return urljoin("file:", pathname2url(str(path.resolve())))
 
         def env(**extra: str) -> dict[str, str]:
             return without(FRESHNESS_VARS, **extra)
@@ -659,104 +701,143 @@ process.exitCode=code;
             helper = install_copy(HELPER, scripts / "screenrig-plugin-freshness")
             plugin_root = tmp / "plugin"
             marketplace = tmp / "marketplace.json"
+            release_marketplace = tmp / "release-marketplace.json"
+            checkout_root = ROOT / "plugins" / "screenrig"
+            checkout_marketplace = ROOT / ".claude-plugin" / "marketplace.json"
             plugin_tree(plugin_root, "26.09.1")
             stub_screenrig(scripts / "screenrig", "26.09.1")
             marketplace_file(marketplace, "26.09.1")
-            current = env(SCREENRIG_PLUGIN_ROOT=str(plugin_root), SCREENRIG_PUBLISHED_MARKETPLACE_URL=file_url(marketplace))
-            expect("current pair", run(helper, current), action="keep", stale=False,
-                   published="26.09.1", plugin="26.09.1", cli="26.09.1")
-
-            plugin_tree(plugin_root, "26.08.1")
-            stub_screenrig(scripts / "screenrig", "26.08.1")
-            expect("stale 26.08.1 vs 26.09.1", run(helper, current), action="refresh", stale=True,
-                   published="26.09.1", plugin="26.08.1", cli="26.08.1")
-
-            plugin_tree(plugin_root, "26.09.1")
-            stub_screenrig(scripts / "screenrig", "26.08.1")
-            expect("stale CLI only", run(helper, current), action="refresh", stale=True,
-                   published="26.09.1", plugin="26.09.1", cli="26.08.1")
-
-            # Released installs compare as CalVer, not raw strings: an installed
-            # release equal to the published release is fresh, an older release is
-            # stale, and an old `-dev` install is below any published release.
-            release_marketplace = tmp / "release-marketplace.json"
             marketplace_file(release_marketplace, "26.09.7")
-            release = env(SCREENRIG_PLUGIN_ROOT=str(plugin_root),
-                          SCREENRIG_PUBLISHED_MARKETPLACE_URL=file_url(release_marketplace))
-            for label, installed, action, stale in (
-                ("release install equal to published", "26.09.7", "keep", False),
-                ("older release install", "26.08.3", "refresh", True),
-                ("dev install against a release", "26.09.0-dev", "refresh", True),
-                ("newer release install", "26.09.8", "keep", False),
-            ):
-                plugin_tree(plugin_root, installed)
-                stub_screenrig(scripts / "screenrig", installed)
-                expect(label, run(helper, release), action=action, stale=stale,
-                       published="26.09.7", plugin=installed, cli=installed)
 
-            plugin_tree(plugin_root, "26.09.7")
-            stub_screenrig(scripts / "screenrig", "26.09.7")
-            unavailable = env(SCREENRIG_PLUGIN_ROOT=str(plugin_root),
-                              SCREENRIG_PUBLISHED_MARKETPLACE_URL="http://127.0.0.1:1/.claude-plugin/marketplace.json")
-            expect("published unavailable", run(helper, unavailable), action="continue_installed", stale=False,
-                   published=None, plugin="26.09.7", cli="26.09.7", warning="published_version_unavailable")
-            other_repo = env(SCREENRIG_PLUGIN_ROOT=str(plugin_root),
-                             SCREENRIG_PUBLISHED_MARKETPLACE_URL="https://raw.githubusercontent.com/other/plugin/main/.claude-plugin/marketplace.json")
-            expect("another repository is never read", run(helper, other_repo), action="continue_installed",
-                   stale=False, published=None, plugin="26.09.7", cli="26.09.7", warning="published_version_unavailable")
+            routes: dict[str, Path | tuple[int, str, dict[str, str]]] = {
+                "/marketplace.json": marketplace,
+                "/release-marketplace.json": release_marketplace,
+                "/redirect-to-release": (302, "", {"Location": "/release-marketplace.json"}),
+                "/redirect-to-file": (302, "", {"Location": "file:///etc/passwd"}),
+                "/redirect-to-other-repo": (
+                    302,
+                    "",
+                    {"Location": "https://raw.githubusercontent.com/other/plugin/main/.claude-plugin/marketplace.json"},
+                ),
+                "/redirect-to-external": (302, "", {"Location": "http://example.com/marketplace.json"}),
+            }
+            if checkout_marketplace.is_file():
+                routes["/checkout-marketplace.json"] = checkout_marketplace
 
-            # With no plugin root in the environment the helper reads its own
-            # install location, and with no bundled CLI anywhere it says so
-            # instead of reporting a refresh that can never converge.
-            installed_root = tmp / "installed" / "screenrig"
-            plugin_tree(installed_root, "26.09.7")
-            installed_scripts = installed_root / "skills" / "screenrig" / "scripts"
-            installed_helper = install_copy(HELPER, installed_scripts / "screenrig-plugin-freshness")
-            stub_screenrig(installed_scripts / "screenrig", "26.09.7")
-            loose = env(SCREENRIG_PUBLISHED_MARKETPLACE_URL=file_url(release_marketplace))
-            expect("plugin root from the helper's own path", run(installed_helper, loose), action="keep",
-                   stale=False, published="26.09.7", plugin="26.09.7", cli="26.09.7")
-            expect("no plugin root", run(helper, loose), action="not_installed", stale=False, published=None,
-                   plugin=None, cli="26.09.7", warning="plugin_not_installed")
-            expect("environment root without a bundled CLI",
-                   run(helper, env(SCREENRIG_PLUGIN_ROOT=str(scripts),
-                                   SCREENRIG_PUBLISHED_MARKETPLACE_URL=file_url(release_marketplace))),
-                   action="not_installed", stale=False, published=None, plugin=None, cli="26.09.7",
-                   warning="plugin_not_installed")
+            with marketplace_http_server(routes) as base_url:
+                current = env(
+                    SCREENRIG_PLUGIN_ROOT=str(plugin_root),
+                    SCREENRIG_PUBLISHED_MARKETPLACE_URL=f"{base_url}/marketplace.json",
+                )
+                expect("current pair", run(helper, current), action="keep", stale=False,
+                       published="26.09.1", plugin="26.09.1", cli="26.09.1")
 
-            missing_json = run(helper, current, args=[])
-            if missing_json.returncode != 2:
-                errors.append(f"missing --json: exit {missing_json.returncode}, expected 2")
+                plugin_tree(plugin_root, "26.08.1")
+                stub_screenrig(scripts / "screenrig", "26.08.1")
+                expect("stale 26.08.1 vs 26.09.1", run(helper, current), action="refresh", stale=True,
+                       published="26.09.1", plugin="26.08.1", cli="26.08.1")
 
-            checkout_root = ROOT / "plugins" / "screenrig"
-            checkout_marketplace = ROOT / ".claude-plugin" / "marketplace.json"
-            if checkout_root.is_dir() and checkout_marketplace.is_file():
-                # The packaged helper with no plugin root in the environment, against
-                # this checkout's own marketplace, finds its plugin from its own path
-                # and converges; the source copy under skills/ belongs to no installed
-                # plugin and must not ask to refresh.
-                for label, script, expected in (
-                    ("packaged checkout helper",
-                     checkout_root / "skills" / "screenrig" / "scripts" / "screenrig-plugin-freshness", "keep"),
-                    ("source checkout helper", HELPER, "not_installed"),
+                plugin_tree(plugin_root, "26.09.1")
+                stub_screenrig(scripts / "screenrig", "26.08.1")
+                expect("stale CLI only", run(helper, current), action="refresh", stale=True,
+                       published="26.09.1", plugin="26.09.1", cli="26.08.1")
+
+                # Released installs compare as CalVer, not raw strings: an installed
+                # release equal to the published release is fresh, an older release is
+                # stale, and an old `-dev` install is below any published release.
+                release_url = f"{base_url}/release-marketplace.json"
+                release = env(SCREENRIG_PLUGIN_ROOT=str(plugin_root),
+                              SCREENRIG_PUBLISHED_MARKETPLACE_URL=release_url)
+                for label, installed, action, stale in (
+                    ("release install equal to published", "26.09.7", "keep", False),
+                    ("older release install", "26.08.3", "refresh", True),
+                    ("dev install against a release", "26.09.0-dev", "refresh", True),
+                    ("newer release install", "26.09.8", "keep", False),
                 ):
-                    checkout = subprocess.run(
-                        ["node", str(script), "--json"], cwd=ROOT, text=True, capture_output=True, check=False,
-                        env=env(SCREENRIG_PUBLISHED_MARKETPLACE_URL=file_url(checkout_marketplace)),
-                    )
-                    if checkout.returncode != 0:
-                        errors.append(f"{label}: exit {checkout.returncode}, expected 0")
-                    if checkout.stderr:
-                        errors.append(f"{label}: stderr must stay empty, got {checkout.stderr!r}")
-                    try:
-                        checkout_envelope = json.loads(checkout.stdout)
-                    except json.JSONDecodeError:
-                        checkout_envelope = {}
-                    data = checkout_envelope.get("data") if isinstance(checkout_envelope, dict) else None
-                    if checkout_envelope.get("ok") is not True or not isinstance(data, dict):
-                        errors.append(f"{label}: expected a success envelope, got {checkout.stdout!r}")
-                    elif data.get("action") != expected:
-                        errors.append(f"{label}: action {data.get('action')!r}, expected {expected!r}")
+                    plugin_tree(plugin_root, installed)
+                    stub_screenrig(scripts / "screenrig", installed)
+                    expect(label, run(helper, release), action=action, stale=stale,
+                           published="26.09.7", plugin=installed, cli=installed)
+
+                plugin_tree(plugin_root, "26.09.7")
+                stub_screenrig(scripts / "screenrig", "26.09.7")
+                unavailable = env(SCREENRIG_PLUGIN_ROOT=str(plugin_root),
+                                  SCREENRIG_PUBLISHED_MARKETPLACE_URL="http://127.0.0.1:1/.claude-plugin/marketplace.json")
+                expect("published unavailable", run(helper, unavailable), action="continue_installed", stale=False,
+                       published=None, plugin="26.09.7", cli="26.09.7", warning="published_version_unavailable")
+                other_repo = env(SCREENRIG_PLUGIN_ROOT=str(plugin_root),
+                                 SCREENRIG_PUBLISHED_MARKETPLACE_URL="https://raw.githubusercontent.com/other/plugin/main/.claude-plugin/marketplace.json")
+                expect("another repository is never read", run(helper, other_repo), action="continue_installed",
+                       stale=False, published=None, plugin="26.09.7", cli="26.09.7", warning="published_version_unavailable")
+
+                # file:// URLs and 3xx redirects to file:// or disallowed origins are rejected.
+                for label, target in (
+                    ("direct file url", marketplace.as_uri()),
+                    ("direct file passwd", "file:///etc/passwd"),
+                    ("302 redirect to file passwd", f"{base_url}/redirect-to-file"),
+                    ("302 redirect to disallowed repo", f"{base_url}/redirect-to-other-repo"),
+                    ("302 redirect to external http", f"{base_url}/redirect-to-external"),
+                ):
+                    rejected = env(SCREENRIG_PLUGIN_ROOT=str(plugin_root),
+                                   SCREENRIG_PUBLISHED_MARKETPLACE_URL=target)
+                    expect(label, run(helper, rejected), action="continue_installed", stale=False,
+                           published=None, plugin="26.09.7", cli="26.09.7", warning="published_version_unavailable")
+
+                redirected_ok = env(SCREENRIG_PLUGIN_ROOT=str(plugin_root),
+                                    SCREENRIG_PUBLISHED_MARKETPLACE_URL=f"{base_url}/redirect-to-release")
+                expect("302 redirect to loopback http", run(helper, redirected_ok), action="keep", stale=False,
+                       published="26.09.7", plugin="26.09.7", cli="26.09.7")
+
+                # With no plugin root in the environment the helper reads its own
+                # install location, and with no bundled CLI anywhere it says so
+                # instead of reporting a refresh that can never converge.
+                installed_root = tmp / "installed" / "screenrig"
+                plugin_tree(installed_root, "26.09.7")
+                installed_scripts = installed_root / "skills" / "screenrig" / "scripts"
+                installed_helper = install_copy(HELPER, installed_scripts / "screenrig-plugin-freshness")
+                stub_screenrig(installed_scripts / "screenrig", "26.09.7")
+                loose = env(SCREENRIG_PUBLISHED_MARKETPLACE_URL=release_url)
+                expect("plugin root from the helper's own path", run(installed_helper, loose), action="keep",
+                       stale=False, published="26.09.7", plugin="26.09.7", cli="26.09.7")
+                expect("no plugin root", run(helper, loose), action="not_installed", stale=False, published=None,
+                       plugin=None, cli="26.09.7", warning="plugin_not_installed")
+                expect("environment root without a bundled CLI",
+                       run(helper, env(SCREENRIG_PLUGIN_ROOT=str(scripts),
+                                       SCREENRIG_PUBLISHED_MARKETPLACE_URL=release_url)),
+                       action="not_installed", stale=False, published=None, plugin=None, cli="26.09.7",
+                       warning="plugin_not_installed")
+
+                missing_json = run(helper, current, args=[])
+                if missing_json.returncode != 2:
+                    errors.append(f"missing --json: exit {missing_json.returncode}, expected 2")
+
+                if checkout_root.is_dir() and checkout_marketplace.is_file():
+                    # The packaged helper with no plugin root in the environment, against
+                    # this checkout's own marketplace, finds its plugin from its own path
+                    # and converges; the source copy under skills/ belongs to no installed
+                    # plugin and must not ask to refresh.
+                    for label, script, expected in (
+                        ("packaged checkout helper",
+                         checkout_root / "skills" / "screenrig" / "scripts" / "screenrig-plugin-freshness", "keep"),
+                        ("source checkout helper", HELPER, "not_installed"),
+                    ):
+                        checkout = subprocess.run(
+                            ["node", str(script), "--json"], cwd=ROOT, text=True, capture_output=True, check=False,
+                            env=env(SCREENRIG_PUBLISHED_MARKETPLACE_URL=f"{base_url}/checkout-marketplace.json"),
+                        )
+                        if checkout.returncode != 0:
+                            errors.append(f"{label}: exit {checkout.returncode}, expected 0")
+                        if checkout.stderr:
+                            errors.append(f"{label}: stderr must stay empty, got {checkout.stderr!r}")
+                        try:
+                            checkout_envelope = json.loads(checkout.stdout)
+                        except json.JSONDecodeError:
+                            checkout_envelope = {}
+                        data = checkout_envelope.get("data") if isinstance(checkout_envelope, dict) else None
+                        if checkout_envelope.get("ok") is not True or not isinstance(data, dict):
+                            errors.append(f"{label}: expected a success envelope, got {checkout.stdout!r}")
+                        elif data.get("action") != expected:
+                            errors.append(f"{label}: action {data.get('action')!r}, expected {expected!r}")
         self.assertFalse(errors, "\n".join(errors))
 
 
