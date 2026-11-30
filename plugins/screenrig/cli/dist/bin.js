@@ -3,18 +3,18 @@ import { createRequire as screenrigCreateRequire } from "node:module";
 const require = screenrigCreateRequire(import.meta.url);
 import {
   FEED_REPEATABLE_FLAGS
-} from "./chunk-RDX27ESA.js";
+} from "./chunk-IKFRZ5QR.js";
 import {
   Command,
   CommanderError,
   Option,
   nonnegativeInteger
-} from "./chunk-VU3UF4GZ.js";
+} from "./chunk-WGE5KESX.js";
 import {
   LOG_SINK_DEGRADED_CODE,
   handleVersion,
   logSinkDegradedWarning
-} from "./chunk-UHSWCG75.js";
+} from "./chunk-PRC77YEM.js";
 import "./chunk-TW2MCKG3.js";
 import {
   clearResultContext,
@@ -23,7 +23,7 @@ import {
   processRuntime,
   resultContext,
   successEnvelope
-} from "./chunk-QCWSEEZI.js";
+} from "./chunk-5KHGLCLY.js";
 import "./chunk-ZWSK5BSJ.js";
 import {
   CLI_VERSION,
@@ -132,15 +132,15 @@ function registerGlobalOptions(root) {
 
 // dist/cli-commands/index.js
 var COMMAND_BUNDLES = {
-  account: () => import("./account-ZIAPFQTP.js"),
-  ads: () => import("./ads-TGGUQUBT.js"),
-  media: () => import("./media-MWJKML2N.js"),
-  playlists: () => import("./playlists-OOUVQT3K.js"),
-  screens: () => import("./screens-INHFNLGB.js"),
-  monitoring: () => import("./monitoring-M3UJAYDY.js"),
-  integrations: () => import("./integrations-QCGDQP2Z.js"),
-  migrate: () => import("./migrate-FVNDIVOY.js"),
-  docs: () => import("./docs-4ZACBLFM.js")
+  account: () => import("./account-Q35ZZEN6.js"),
+  ads: () => import("./ads-K6ZGFL5F.js"),
+  media: () => import("./media-6HU4NK67.js"),
+  playlists: () => import("./playlists-UOYXLDTJ.js"),
+  screens: () => import("./screens-B7V3YGM7.js"),
+  monitoring: () => import("./monitoring-XASJKM2W.js"),
+  integrations: () => import("./integrations-MH3N4AIM.js"),
+  migrate: () => import("./migrate-R2IPAJAT.js"),
+  docs: () => import("./docs-OGUKTQHZ.js")
 };
 var TOP_LEVEL_COMMANDS = {
   project: "account",
