@@ -251,14 +251,17 @@ screen is archived as `replaced`; delete it, never unarchive it.
 | Data that lives elsewhere: a calendar, a sheet, a till, Slack, social posts, reviews | a card plus `source create`, from a preset when one exists (`source presets`; [sources](references/sources.md#presets)) |
 | Data that must stay current, and which way to feed it | a source, your own scheduled `card data put --ttl`, or a webhook ([keep cards current](references/sources.md#keep-cards-current)) |
 
-**Linux and Raspberry Pi memory.** Before you choose a web application, an
-`iframe` or video above 1920 by 1080 for a screen whose `host.platform` is `qt`
-(the Linux and Raspberry Pi Player), read `health.memory.total_bytes` in
-`screen show` (a board reports a little less than its rated size). A 2 GB board
-plays them all. A 1 GB board skips each of them with a warning in the screen's
-log and plays the rest, so use a card, an image or 1080p video (the default
-upload) there. Below 1 GB the Player plays nothing and says so on screen. No
-other Player limits them by memory.
+**Device fit.** Before you put an `iframe` or web application on a screen, read
+`web_content_fit` in `screen show`: present, it says what the device's memory
+does to web content and what plays well instead. `left_out`: a Linux or
+Raspberry Pi Player under 1.7 GiB skips web content and video above 1920 by
+1080, so use a card, an image or 1080p video. `memory_tight`: a 4 GB Linux or
+Pi Player driving two displays or 4K can run out of memory and restart the
+page. `may_stutter`: a 2 GB device plays light pages, but dashboards, maps and
+animation may stutter. Tell your person before you assign, and offer the
+lighter choice: a card with the same numbers, an image of the page, or 1080p
+output. Assigning anyway answers a `web_content_heavy_for_device` warning; the
+assignment stands. Below 1 GB a Linux Player plays nothing and says so on screen.
 
 Prefer a card to an application: a card draws natively on every Player, changes
 with `card data put` without republishing, and suits a rotating loop. App code
