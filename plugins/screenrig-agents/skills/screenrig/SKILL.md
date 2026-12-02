@@ -739,17 +739,24 @@ untrusted context. Claim a fix only from a `fixed` response, naming `fixed_in`.
   upgrade. A request the minute refuses does not spend the hour.
   `screenrig billing usage` shows storage against the plan limit, the requests
   a minute and an hour (`agent_requests_per_minute`, `agent_requests_per_hour`)
-  and the live agents (`live_agents`); the `RateLimit` header of each counted
+  and the live agents, people and API keys (`live_agents`, `people`,
+  `api_keys`); the `RateLimit` header of each counted
   response carries the requests remaining. Spend requests well: `media
   upload-batch` for many files, and a listen stream (`events follow`) instead of
   polling lists.
-- **Live agents.** An organization may hold 3 live agents on Standard, 10 on
-  Plus, 50 on Premium and Education, and 200 on Enterprise, across all its
-  projects. An agent counts while its sign-in waits for approval, and after that
-  for 30 days from the last time it connected or renewed its sign-in. Past the
-  limit, approving one more sign-in answers 409 `agent_limit_exceeded`: do not
-  retry. Tell the user to disconnect an agent nobody uses (it frees its place;
-  it connects again when wanted), then connect again.
+- **Live agents, people and API keys.** Per organization, across all its
+  projects: live agents 1 on Standard, 3 on Plus, 10 on Premium and Education,
+  no cap on Enterprise; connected apps count apart with the same figures; people
+  (members and outstanding invitations) the same again; API keys none on
+  Standard, 1 on Plus, 10 on Premium and Education. An agent counts while its
+  sign-in waits for approval, and after that for 30 days from the last time it
+  connected or renewed its sign-in. Past a limit the answer is 409
+  `agent_limit_exceeded`, `member_limit_reached` or
+  `service_client_limit_reached` (an API key on Standard is 402
+  `feature_not_in_plan`), with `error.required_plan` naming a plan with room
+  when one has it: do not retry. Tell the user to disconnect an agent nobody
+  uses, remove a member or revoke an invitation or API key it no longer needs,
+  or move to that plan.
 - **Storage.** Each plan includes a fixed amount (1 GB on Standard, 100 GB on
   Plus, 1,000 GB on Premium and Education, 10,000 GB on Enterprise). An upload
   that would exceed it answers 413 `quota_exceeded`: delete unused content or

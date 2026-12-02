@@ -3,18 +3,18 @@ import { createRequire as screenrigCreateRequire } from "node:module";
 const require = screenrigCreateRequire(import.meta.url);
 import {
   FEED_REPEATABLE_FLAGS
-} from "./chunk-IKFRZ5QR.js";
+} from "./chunk-V5ITBUZM.js";
 import {
   Command,
   CommanderError,
   Option,
   nonnegativeInteger
-} from "./chunk-WGE5KESX.js";
+} from "./chunk-C6AXYDIK.js";
 import {
   LOG_SINK_DEGRADED_CODE,
   handleVersion,
   logSinkDegradedWarning
-} from "./chunk-PRC77YEM.js";
+} from "./chunk-2SQUIGTA.js";
 import "./chunk-TW2MCKG3.js";
 import {
   clearResultContext,
@@ -23,8 +23,8 @@ import {
   processRuntime,
   resultContext,
   successEnvelope
-} from "./chunk-5KHGLCLY.js";
-import "./chunk-ZWSK5BSJ.js";
+} from "./chunk-MC6WOARN.js";
+import "./chunk-MYIRPWBL.js";
 import {
   CLI_VERSION,
   cliDistribution
@@ -41,12 +41,12 @@ import {
   commandExamples,
   commandNotes,
   commandRelationships
-} from "./chunk-Y7ESIVPC.js";
-import "./chunk-NXWFFBOJ.js";
+} from "./chunk-KPDCUMIE.js";
+import "./chunk-CXQWKMVD.js";
 import "./chunk-IYX5JHXW.js";
 import "./chunk-IZRCMRT5.js";
 import "./chunk-TXFBSTEK.js";
-import "./chunk-TGOX7EWB.js";
+import "./chunk-SS5JYDOV.js";
 import {
   CliError,
   ExitCode,
@@ -55,7 +55,7 @@ import {
   renderProblem,
   usageError,
   withDefaultHint
-} from "./chunk-MFDZKP4M.js";
+} from "./chunk-MWD7AVEO.js";
 import "./chunk-3FYAGULW.js";
 
 // dist/cli-errors.js
@@ -132,15 +132,15 @@ function registerGlobalOptions(root) {
 
 // dist/cli-commands/index.js
 var COMMAND_BUNDLES = {
-  account: () => import("./account-Q35ZZEN6.js"),
-  ads: () => import("./ads-K6ZGFL5F.js"),
-  media: () => import("./media-6HU4NK67.js"),
-  playlists: () => import("./playlists-UOYXLDTJ.js"),
-  screens: () => import("./screens-B7V3YGM7.js"),
-  monitoring: () => import("./monitoring-XASJKM2W.js"),
-  integrations: () => import("./integrations-MH3N4AIM.js"),
-  migrate: () => import("./migrate-R2IPAJAT.js"),
-  docs: () => import("./docs-OGUKTQHZ.js")
+  account: () => import("./account-P2BGQSHM.js"),
+  ads: () => import("./ads-ZBUWS5XR.js"),
+  media: () => import("./media-GF63EHEW.js"),
+  playlists: () => import("./playlists-YGN2U5Y3.js"),
+  screens: () => import("./screens-NOVH7EGT.js"),
+  monitoring: () => import("./monitoring-LZDVVOZN.js"),
+  integrations: () => import("./integrations-YAQORD55.js"),
+  migrate: () => import("./migrate-CIJ547NE.js"),
+  docs: () => import("./docs-H5JK6SCU.js")
 };
 var TOP_LEVEL_COMMANDS = {
   project: "account",
@@ -398,7 +398,7 @@ async function executeCommand(argv, runtime) {
     }
   }
   if (tree.helpRequested()) {
-    const { registerGuidance } = await import("./register-guidance-SMFHOJSZ.js");
+    const { registerGuidance } = await import("./register-guidance-C6RG7J6H.js");
     registerGuidance(tree.root);
     const help = describeHelp(tree.selected(), tree.inventoryRequested());
     return { envelope: successEnvelope(help), exitCode: ExitCode.Success, human: help.usage, output: "help" };
