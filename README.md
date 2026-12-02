@@ -1,5 +1,7 @@
 # screenRIG
 
+[![AllMCPs Verified](https://allmcps.com/api/badge/screenrig)](https://allmcps.com/mcp/screenrig?verify=68e242a2-21a8-4568-a912-36a02edb77a1)
+
 Free, agent-driven digital signage. Your AI agent does the work: it pulls in
 your docs, sheets and calendar, builds every screen and keeps it current, on
 the screens you already have.
