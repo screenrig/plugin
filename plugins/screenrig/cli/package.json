@@ -1,6 +1,6 @@
 {
   "name": "screenrig",
-  "version": "26.12.57",
+  "version": "26.12.61",
   "private": false,
   "description": "ScreenRig control-plane CLI for agent-driven digital signage and kiosk operations.",
   "homepage": "https://screenrig.ai",
