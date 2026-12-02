@@ -9,7 +9,7 @@ import {
   CommanderError,
   Option,
   nonnegativeInteger
-} from "./chunk-C6AXYDIK.js";
+} from "./chunk-SPGK6LCT.js";
 import {
   LOG_SINK_DEGRADED_CODE,
   handleVersion,
@@ -132,15 +132,15 @@ function registerGlobalOptions(root) {
 
 // dist/cli-commands/index.js
 var COMMAND_BUNDLES = {
-  account: () => import("./account-P2BGQSHM.js"),
-  ads: () => import("./ads-ZBUWS5XR.js"),
-  media: () => import("./media-GF63EHEW.js"),
-  playlists: () => import("./playlists-YGN2U5Y3.js"),
-  screens: () => import("./screens-NOVH7EGT.js"),
-  monitoring: () => import("./monitoring-LZDVVOZN.js"),
-  integrations: () => import("./integrations-YAQORD55.js"),
-  migrate: () => import("./migrate-CIJ547NE.js"),
-  docs: () => import("./docs-H5JK6SCU.js")
+  account: () => import("./account-MRJ3IBG2.js"),
+  ads: () => import("./ads-N5VJEUT3.js"),
+  media: () => import("./media-THOZY3YU.js"),
+  playlists: () => import("./playlists-H3UR5YFY.js"),
+  screens: () => import("./screens-KWFK54FQ.js"),
+  monitoring: () => import("./monitoring-M4CFHIS4.js"),
+  integrations: () => import("./integrations-GZH2ZFCZ.js"),
+  migrate: () => import("./migrate-MKJVZ5E4.js"),
+  docs: () => import("./docs-JLSG7R7R.js")
 };
 var TOP_LEVEL_COMMANDS = {
   project: "account",
@@ -398,7 +398,7 @@ async function executeCommand(argv, runtime) {
     }
   }
   if (tree.helpRequested()) {
-    const { registerGuidance } = await import("./register-guidance-C6RG7J6H.js");
+    const { registerGuidance } = await import("./register-guidance-VLS7H3DJ.js");
     registerGuidance(tree.root);
     const help = describeHelp(tree.selected(), tree.inventoryRequested());
     return { envelope: successEnvelope(help), exitCode: ExitCode.Success, human: help.usage, output: "help" };

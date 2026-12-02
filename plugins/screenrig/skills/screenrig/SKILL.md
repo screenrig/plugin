@@ -92,6 +92,14 @@ never with `--json`. `screenrig status` reports service availability.
   `--setup-code CODE`; it only names their website visit. Report the dashboard
   invitation; acceptance never gates CLI work. Authenticated commands return
   `not_enrolled` until enrollment. Resume an interrupted enrollment unchanged.
+- Data region: a new organization (enroll, or `project create ... --organization
+  NAME`) stores uploaded content in one region, `--data-region us|ca|eu|apac`
+  (United States, Canada, Europe, Asia-Pacific). Without it the organization
+  takes the region of the organization the person already works in, else `us`.
+  Ask only when their location or a stated requirement points to another region.
+  The region is fixed once the organization exists, and a project moves only
+  between organizations of the same region (`data_region_mismatch`). Storage in
+  the region is best effort, and Cloudflare caches near a screen may hold copies.
 - Existing account (only when the user says so): `screenrig login --no-wait
   [--project ID] [--access read|propose|manage]`, send `data.verification_uri_complete`
   and `data.user_code` to the person, then `screenrig login --resume ID` until
