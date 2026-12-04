@@ -8,8 +8,8 @@ Grok and OpenClaw install: the portable, Codex and OpenClaw manifests, the MCP
 declarations and the listing logo. ``plugins/screenrig-directory`` is the folder
 submitted to the Claude plugin directory, which accepts no script or program
 from this organization: a skill written for the remote MCP server, a README, the
-license, the manifest, ``.mcp.json`` and the listing icon, built from
-``directory/``.
+license, the manifest and ``.mcp.json``, built from ``directory/``: no image
+or font.
 
 Pack sibling ``../cli`` or a ``--cli-artifact``. ``components.lock.json`` pins
 the bundled CLI: the commit CI packs and verifies, with the filename and
@@ -46,7 +46,7 @@ CLAUDE_FOLDER = "screenrig"
 AGENTS_FOLDER = "screenrig-agents"
 # The folders that carry the bundled CLI.
 PLUGIN_FOLDERS = (CLAUDE_FOLDER, AGENTS_FOLDER)
-# The Claude plugin directory's folder: text and the icon only, no CLI.
+# The Claude plugin directory's folder: text only, no image and no CLI.
 DIRECTORY_FOLDER = "screenrig-directory"
 DIRECTORY_SOURCE = ROOT / "directory"
 ALL_FOLDERS = (*PLUGIN_FOLDERS, DIRECTORY_FOLDER)
@@ -518,7 +518,10 @@ def claude_listing(metadata: dict[str, Any]) -> dict[str, Any]:
     """Claude plugin directory listing fields: the name, the links shown beside
     it and https screenshots. The icon is .claude-plugin/icon.png, the path the
     directory looks for; nothing names it, because the directory holds a plugin
-    for review when a manifest, command or script names an image."""
+    for review when a manifest, command or script names an image. The directory
+    takes that file only at a folder's first submit and refuses a later version
+    that still carries an image it does not need, so only plugins/screenrig
+    keeps it."""
     return {
         "displayName": metadata["interface"]["displayName"],
         "privacyPolicyUrl": metadata["interface"]["privacyPolicyURL"],
@@ -539,7 +542,7 @@ def tag_links(text: str, source: str) -> str:
 
 
 def build_directory(root: Path, metadata: dict[str, Any], release_version: str) -> None:
-    """Write the Claude plugin directory's folder: Markdown, JSON and the icon, nothing that runs."""
+    """Write the Claude plugin directory's folder: Markdown and JSON, no image, nothing that runs."""
     if root.exists():
         shutil.rmtree(root)
     (root / "skills" / PLUGIN_NAME).mkdir(parents=True)
@@ -558,7 +561,6 @@ def build_directory(root: Path, metadata: dict[str, Any], release_version: str) 
     write_json(root / ".claude-plugin" / "plugin.json", listing_links(manifest, "claude-directory"))
     write_json(root / ".mcp.json", {"mcpServers": {"screenrig-views": {
         "type": "http", "url": MCP_URL, "oauth": {"scopes": " ".join(DIRECTORY_MCP_SCOPES)}}}})
-    shutil.copyfile(ROOT / "assets" / "logo.png", root / CLAUDE_ICON)
 
 
 def emit_manifests(plugins_root: Path, metadata: dict[str, Any], release_version: str) -> None:

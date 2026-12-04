@@ -133,10 +133,11 @@ def check_claude_folder_boundary() -> None:
 
 # The Claude plugin directory takes scripts, programs and fields outside its lists
 # only from organizations Anthropic has Verified. The folder submitted to it holds
-# Markdown, text, JSON, YAML and PNG, JPEG, GIF, WebP or ICO images, none starting
-# with #!, no package manager file, and only the manifest and MCP fields below.
+# Markdown, text, JSON and YAML, none starting with #!, no package manager file,
+# and only the manifest and MCP fields below. It holds no image or font: the
+# listing icon is taken once, at the folder's first submit, and a later version
+# carrying an image or font the plugin does not need is refused.
 DIRECTORY_TEXT_SUFFIXES = (".md", ".txt", ".json", ".yaml", ".yml")
-DIRECTORY_ALLOWED_SUFFIXES = DIRECTORY_TEXT_SUFFIXES + DIRECTORY_IMAGE_SUFFIXES + (".ico",)
 DIRECTORY_ALLOWED_NAMES = ("LICENSE", "README", ".gitignore")
 DIRECTORY_PACKAGE_FILES = re.compile(
     r"^(?:package(?:-lock)?\.json|npm-shrinkwrap\.json|pnpm-(?:workspace|lock)\.yaml|\.npmrc|\.yarnrc(?:\.yml)?|yarn\.lock"
@@ -151,7 +152,7 @@ DIRECTORY_SKILL_FIELDS = {"name", "description"}
 
 def check_directory_folder() -> None:
     label = DIRECTORY_PLUGIN.relative_to(ROOT).as_posix()
-    for relative in (".claude-plugin/plugin.json", ".claude-plugin/icon.png", ".mcp.json", "LICENSE", "README.md",
+    for relative in (".claude-plugin/plugin.json", ".mcp.json", "LICENSE", "README.md",
                      "skills/screenrig/SKILL.md"):
         if not (DIRECTORY_PLUGIN / relative).is_file():
             errors.append(f"missing {label}/{relative}")
@@ -161,8 +162,8 @@ def check_directory_folder() -> None:
         if not path.is_file():
             continue
         name = path.relative_to(ROOT).as_posix()
-        if path.suffix.lower() not in DIRECTORY_ALLOWED_SUFFIXES and path.name not in DIRECTORY_ALLOWED_NAMES:
-            errors.append(f"{name}: the Claude plugin directory accepts only Markdown, text, JSON, YAML and images from this organization")
+        if path.suffix.lower() not in DIRECTORY_TEXT_SUFFIXES and path.name not in DIRECTORY_ALLOWED_NAMES:
+            errors.append(f"{name}: the Claude plugin directory folder holds only Markdown, text, JSON and YAML")
         if DIRECTORY_PACKAGE_FILES.fullmatch(path.name):
             errors.append(f"{name}: the Claude plugin directory refuses package manager files")
         if stat.S_IMODE(path.stat().st_mode) & 0o111:
@@ -170,8 +171,6 @@ def check_directory_folder() -> None:
         data = path.read_bytes()
         if data.startswith(b"#!"):
             errors.append(f"{name}: starts with #!, which the Claude plugin directory reads as a program")
-        if path.suffix.lower() in DIRECTORY_IMAGE_SUFFIXES + (".ico",):
-            continue
         if len(data) > DIRECTORY_READ_BYTES:
             errors.append(f"{name}: over the {DIRECTORY_READ_BYTES:,} bytes the Claude plugin directory reads")
         try:

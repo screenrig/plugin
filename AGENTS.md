@@ -32,7 +32,7 @@ there is no way to ask for that. So `plugins/screenrig-directory` holds no CLI
 and nothing that runs: one skill written for the remote MCP server
 (`directory/skill.md` under the canonical skill's front matter),
 `directory/README.md`, `LICENSE`, the Claude manifest without `mcpServers`,
-`.mcp.json` and the listing icon. Its job is to be found: it names what the CLI
+`.mcp.json`, and no image or font. Its job is to be found: it names what the CLI
 adds and tells the person they can install the full plugin themselves, and
 never tells the agent to download, install or run it. Write no package manager
 command there; link to the docs. `validate-plugin.py` (`check_directory_folder`)
@@ -43,11 +43,12 @@ Codex would fall back to the Claude index without
 `.agents/plugins/marketplace.json`, so that index exists. Grok has no index of
 its own: it reads the Claude index, which keeps installs registered under
 `plugins/screenrig` updating. The Claude plugin directory holds any image or
-font a command, hook, script or manifest names, so the Claude folder and the
-directory folder hold no image or font but the listing icon
-`.claude-plugin/icon.png` (the logo, named by nothing), and no manifest but
-`.claude-plugin/plugin.json`, which names no icon (`validate-plugin.py` fails on
-either). Codex needs `./`-relative logo paths inside its folder, which is why
+font a command, hook, script or manifest names, so the Claude folder holds no
+image or font but the listing icon `.claude-plugin/icon.png` (the logo, named by
+nothing), and no manifest but `.claude-plugin/plugin.json`, which names no icon
+(`validate-plugin.py` fails on either). The directory takes that icon only at a
+folder's first submit and refuses a later version carrying an image or font the
+plugin does not need, so the directory folder holds none. Codex needs `./`-relative logo paths inside its folder, which is why
 the logo lives in the agents folder.
 
 ## Sources and generation

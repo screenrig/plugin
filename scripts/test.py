@@ -1250,8 +1250,7 @@ class PluginFolderTests(unittest.TestCase):
     def test_directory_folder_holds_only_what_the_claude_directory_accepts(self) -> None:
         directory = ROOT / "plugins" / "screenrig-directory"
         self.assertEqual(sorted(path.relative_to(directory).as_posix() for path in directory.rglob("*") if path.is_file()), [
-            ".claude-plugin/icon.png", ".claude-plugin/plugin.json", ".mcp.json", "LICENSE", "README.md",
-            "skills/screenrig/SKILL.md"])
+            ".claude-plugin/plugin.json", ".mcp.json", "LICENSE", "README.md", "skills/screenrig/SKILL.md"])
         validator.errors.clear()
         validator.check_directory_folder()
         found = list(validator.errors)
@@ -1268,6 +1267,7 @@ class PluginFolderTests(unittest.TestCase):
             (directory / "skills/screenrig/scripts").mkdir()
             (directory / "skills/screenrig/scripts/run.js").write_text("console.log(1)\n")
             (directory / "launch.txt").write_text("#!/bin/sh\n")
+            shutil.copyfile(ROOT / "assets/logo.png", directory / ".claude-plugin/icon.png")
             write_json(directory / "package.json", {"name": "screenrig"})
             manifest = json.loads((directory / ".claude-plugin/plugin.json").read_text())
             write_json(directory / ".claude-plugin/plugin.json", {**manifest, "hooks": {}})
@@ -1279,7 +1279,8 @@ class PluginFolderTests(unittest.TestCase):
                 validator.check_directory_folder()
             messages = "\n".join(validator.errors)
             validator.errors.clear()
-        for expected in ("run.js: the Claude plugin directory accepts only", "launch.txt: starts with #!",
+        for expected in ("run.js: the Claude plugin directory folder holds only", "icon.png: the Claude plugin directory folder holds only",
+                         "launch.txt: starts with #!",
                          "package.json: the Claude plugin directory refuses package manager files",
                          "fields outside the directory's list: hooks", "names MCP tool `screenrig_media_generate`",
                          "names a package manager command"):
