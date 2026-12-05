@@ -590,6 +590,13 @@ in `screen show`, which turns `done` or `failed` with the Player's `cause`
 and `detail`; a `sent` command with no result stays `sent`. Use `screen reload`
 first to refresh content, and run these only when the user asks.
 
+Update windows: when the user wants a screen's Player to install updates only at
+set hours, run `screen update-schedule set ID|--tag TAG --window "Mon-Fri 02:00-05:00"`
+(each window at least 2 hours, in the screen's time zone; `clear` removes them;
+`screen show` prints them and whether a release ring sets them instead). Only a
+self-updating Player takes them (`update_schedule_unsupported` otherwise): a
+store-managed Player updates through its store.
+
 **Network change.** `screen network set SCREEN_ID (--wifi NAME [--hidden]
 [--password-file FILE|-] | --ethernet) (--dhcp | --address A/P --gateway G
 [--dns D,D]) [--rollback-after SECONDS]` changes one screen's connection and IPv4
