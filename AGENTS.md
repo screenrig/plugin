@@ -34,7 +34,8 @@ and nothing that runs: one skill written for the remote MCP server
 `directory/README.md`, `LICENSE`, the Claude manifest without `mcpServers`,
 `.mcp.json`, and no image or font. Its job is to be found: it names what the CLI
 adds and tells the person they can install the full plugin themselves, and
-never tells the agent to download, install or run it. Write no package manager
+never tells the agent to fetch, install or run it. No file there says or links
+"download" (the directory policy refuses it). Write no package manager
 command there; link to the docs. `validate-plugin.py` (`check_directory_folder`)
 holds the directory's file, field and wording rules. A change to what MCP can
 or cannot do updates `directory/skill.md` and `directory/README.md`.

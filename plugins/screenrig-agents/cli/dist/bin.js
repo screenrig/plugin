@@ -3,18 +3,18 @@ import { createRequire as screenrigCreateRequire } from "node:module";
 const require = screenrigCreateRequire(import.meta.url);
 import {
   FEED_REPEATABLE_FLAGS
-} from "./chunk-V5ITBUZM.js";
+} from "./chunk-N22P2MEH.js";
 import {
   Command,
   CommanderError,
   Option,
   nonnegativeInteger
-} from "./chunk-SPGK6LCT.js";
+} from "./chunk-WHTBNMSO.js";
 import {
   LOG_SINK_DEGRADED_CODE,
   handleVersion,
   logSinkDegradedWarning
-} from "./chunk-2SQUIGTA.js";
+} from "./chunk-AQ4GDS6N.js";
 import "./chunk-TW2MCKG3.js";
 import {
   clearResultContext,
@@ -23,8 +23,8 @@ import {
   processRuntime,
   resultContext,
   successEnvelope
-} from "./chunk-MC6WOARN.js";
-import "./chunk-MYIRPWBL.js";
+} from "./chunk-BTVF4SDA.js";
+import "./chunk-VESAMTYG.js";
 import {
   CLI_VERSION,
   cliDistribution
@@ -41,21 +41,22 @@ import {
   commandExamples,
   commandNotes,
   commandRelationships
-} from "./chunk-KPDCUMIE.js";
-import "./chunk-CXQWKMVD.js";
+} from "./chunk-ZGODO73V.js";
+import "./chunk-SJEB2KCV.js";
 import "./chunk-IYX5JHXW.js";
 import "./chunk-IZRCMRT5.js";
 import "./chunk-TXFBSTEK.js";
-import "./chunk-SS5JYDOV.js";
+import "./chunk-NLBUJ5N4.js";
 import {
   CliError,
   ExitCode,
   makeProblem,
-  redactText,
+  redactTextForSurface,
   renderProblem,
   usageError,
-  withDefaultHint
-} from "./chunk-MWD7AVEO.js";
+  withDefaultHint,
+  withLeakReporter
+} from "./chunk-VTB6H554.js";
 import "./chunk-3FYAGULW.js";
 
 // dist/cli-errors.js
@@ -132,15 +133,15 @@ function registerGlobalOptions(root) {
 
 // dist/cli-commands/index.js
 var COMMAND_BUNDLES = {
-  account: () => import("./account-MRJ3IBG2.js"),
-  ads: () => import("./ads-N5VJEUT3.js"),
-  media: () => import("./media-THOZY3YU.js"),
-  playlists: () => import("./playlists-H3UR5YFY.js"),
-  screens: () => import("./screens-KWFK54FQ.js"),
-  monitoring: () => import("./monitoring-M4CFHIS4.js"),
-  integrations: () => import("./integrations-GZH2ZFCZ.js"),
-  migrate: () => import("./migrate-MKJVZ5E4.js"),
-  docs: () => import("./docs-JLSG7R7R.js")
+  account: () => import("./account-A2EPENKH.js"),
+  ads: () => import("./ads-UN5WX5AR.js"),
+  media: () => import("./media-OEFXCAH2.js"),
+  playlists: () => import("./playlists-WZP4PB27.js"),
+  screens: () => import("./screens-5S7CK3KC.js"),
+  monitoring: () => import("./monitoring-NECTR5XV.js"),
+  integrations: () => import("./integrations-XQH6Z2HS.js"),
+  migrate: () => import("./migrate-4AQWKMPT.js"),
+  docs: () => import("./docs-PWI32QAT.js")
 };
 var TOP_LEVEL_COMMANDS = {
   project: "account",
@@ -241,7 +242,7 @@ function protectOption(command, option, argv, seen) {
     });
   }
   command.on("option:".concat(option.name()), () => {
-    const repeatable = name === "capability" && command.name() === "create" && command.parent?.name() === "service-client" || name === "tag" && ["fleet-links", "notifications"].includes(command.parent?.name() ?? "") && ["create", "update"].includes(command.name()) || ["any-tag", "all-tags", "not-tag", "severity", "active-hours"].includes(name) && command.parent?.name() === "notifications" && ["create", "update"].includes(command.name()) || name === "window" && command.parent?.name() === "reboot-schedule" && command.name() === "set" || name === "field" && command.parent?.name() === "fleet-links" && ["create", "update"].includes(command.name()) || ["set", "clear"].includes(name) && command.parent?.name() === "playlist" && ["create", "fields"].includes(command.name()) || ["var", "page"].includes(name) && command.parent?.name() === "view" && ["create", "update"].includes(command.name()) || name === "screen-id" && command.parent?.name() === "triggers" && ["create", "update"].includes(command.name()) || ["set", "secret", "unset-secret"].includes(name) && command.parent?.name() === "source" && ["create", "update", "test"].includes(command.name()) || ["screen-id", "tag"].includes(name) && command.parent?.name() === "alerts" && command.name() === "mute" || name === "filter" && command.parent?.name() === "subscriptions" && ["create", "update"].includes(command.name()) || command.parent?.name() === "screen" && (command.name() === "update" && (name === "field" || name === "unset-field") || command.name() === "list" && name === "field") || ["screen-tag", "not-screen-tag"].includes(name) && command.parent?.name() === "page" && ["add", "replace"].includes(command.name()) || ["tag", "any-tag", "not-tag", "screen-id", "window", "monthly", "date", "except"].includes(name) && command.parent?.name() === "campaign" && ["create", "update", "preview"].includes(command.name()) || command.parent?.name() === "feeds" && command.name() === "get" && FEED_REPEATABLE_FLAGS.includes(name);
+    const repeatable = name === "capability" && command.name() === "create" && command.parent?.name() === "service-client" || name === "tag" && ["fleet-links", "notifications"].includes(command.parent?.name() ?? "") && ["create", "update"].includes(command.name()) || ["any-tag", "all-tags", "not-tag", "severity", "active-hours"].includes(name) && command.parent?.name() === "notifications" && ["create", "update"].includes(command.name()) || name === "window" && ["reboot-schedule", "update-schedule"].includes(command.parent?.name() ?? "") && command.name() === "set" || name === "field" && command.parent?.name() === "fleet-links" && ["create", "update"].includes(command.name()) || ["set", "clear"].includes(name) && command.parent?.name() === "playlist" && ["create", "fields"].includes(command.name()) || ["var", "page"].includes(name) && command.parent?.name() === "view" && ["create", "update"].includes(command.name()) || name === "screen-id" && command.parent?.name() === "triggers" && ["create", "update"].includes(command.name()) || ["set", "secret", "unset-secret"].includes(name) && command.parent?.name() === "source" && ["create", "update", "test"].includes(command.name()) || ["screen-id", "tag"].includes(name) && command.parent?.name() === "alerts" && command.name() === "mute" || name === "filter" && command.parent?.name() === "subscriptions" && ["create", "update"].includes(command.name()) || command.parent?.name() === "screen" && (command.name() === "update" && (name === "field" || name === "unset-field") || command.name() === "list" && name === "field") || ["screen-tag", "not-screen-tag"].includes(name) && command.parent?.name() === "page" && ["add", "replace"].includes(command.name()) || ["tag", "any-tag", "not-tag", "screen-id", "window", "monthly", "date", "except"].includes(name) && command.parent?.name() === "campaign" && ["create", "update", "preview"].includes(command.name()) || command.parent?.name() === "feeds" && command.name() === "get" && FEED_REPEATABLE_FLAGS.includes(name);
     if (seen.has(flagName(option)) && !repeatable)
       throw usageError("--".concat(name, " may be supplied only once."));
     seen.add(flagName(option));
@@ -398,7 +399,7 @@ async function executeCommand(argv, runtime) {
     }
   }
   if (tree.helpRequested()) {
-    const { registerGuidance } = await import("./register-guidance-VLS7H3DJ.js");
+    const { registerGuidance } = await import("./register-guidance-HJDRVTZB.js");
     registerGuidance(tree.root);
     const help = describeHelp(tree.selected(), tree.inventoryRequested());
     return { envelope: successEnvelope(help), exitCode: ExitCode.Success, human: help.usage, output: "help" };
@@ -447,64 +448,76 @@ function confirmedWrite(stream, text) {
   });
 }
 async function run(runtime = processRuntime()) {
-  clearResultContext(runtime);
-  const end = runtime.argv.indexOf("--");
-  const options = end < 0 ? runtime.argv : runtime.argv.slice(0, end);
-  const explicitJson = options.includes("--json");
-  const json = explicitJson || !options.includes("--human");
-  try {
-    const dispatched = await executeCommand(runtime.argv, runtime);
-    runtime.logger?.endRun();
-    const result = applyLogSinkToSuccess(dispatched, runtime.logger?.droppedLines() ?? 0);
-    if (result.output === "stream") {
-      return result.exitCode;
+  const reportLeak = (event) => {
+    if (runtime.logger?.enabled) {
+      runtime.logger.emitLeakDetected(event.surface);
+      return;
     }
-    const text = json && (result.output !== "help" || explicitJson) ? "".concat(JSON.stringify(result.envelope), "\n") : result.human ? "".concat(result.human, "\n") : "";
-    if (result.afterOutput) {
-      try {
-        await confirmedWrite(runtime.stdout, text);
-      } catch {
+    try {
+      runtime.stderr.write("".concat(JSON.stringify({ ...event, message: "credential material redacted before emission" }), "\n"));
+    } catch {
+    }
+  };
+  return withLeakReporter(reportLeak, async () => {
+    clearResultContext(runtime);
+    const end = runtime.argv.indexOf("--");
+    const options = end < 0 ? runtime.argv : runtime.argv.slice(0, end);
+    const explicitJson = options.includes("--json");
+    const json = explicitJson || !options.includes("--human");
+    try {
+      const dispatched = await executeCommand(runtime.argv, runtime);
+      runtime.logger?.endRun();
+      const result = applyLogSinkToSuccess(dispatched, runtime.logger?.droppedLines() ?? 0);
+      if (result.output === "stream") {
+        return result.exitCode;
+      }
+      const text = json && (result.output !== "help" || explicitJson) ? "".concat(JSON.stringify(result.envelope), "\n") : result.human ? "".concat(result.human, "\n") : "";
+      if (result.afterOutput) {
         try {
-          runtime.stderr.write("error: the answer could not be written to stdout. The saved write key is kept; rerun the identical command within 24 hours to receive the same answer again.\n");
+          await confirmedWrite(runtime.stdout, text);
+        } catch {
+          try {
+            runtime.stderr.write("error: the answer could not be written to stdout. The saved write key is kept; rerun the identical command within 24 hours to receive the same answer again.\n");
+          } catch {
+          }
+          return ExitCode.Unexpected;
+        }
+        try {
+          await result.afterOutput();
         } catch {
         }
-        return ExitCode.Unexpected;
+        return result.exitCode;
       }
-      try {
-        await result.afterOutput();
-      } catch {
-      }
+      if (text)
+        runtime.stdout.write(text);
       return result.exitCode;
-    }
-    if (text)
-      runtime.stdout.write(text);
-    return result.exitCode;
-  } catch (err) {
-    runtime.logger?.endRun(err);
-    const problem = withDefaultHint(err instanceof CliError ? err.problem : makeProblem("unexpected_error", "Unexpected error", 500, redactText(err instanceof Error ? err.message : "unknown error")));
-    const exitCode = err instanceof CliError ? err.exitCode : ExitCode.Unexpected;
-    const warnings = appendLogSinkWarning(err instanceof CliError ? err.warnings : [], runtime.logger?.droppedLines() ?? 0);
-    if (json) {
-      runtime.stdout.write("".concat(JSON.stringify({ ...errorEnvelope(problem, { warnings }), ...resultContext(runtime) ? { context: resultContext(runtime) } : {} }), "\n"));
-    } else {
-      if (formatResultContext(runtime))
-        runtime.stderr.write("".concat(formatResultContext(runtime), "\n"));
-      runtime.stderr.write("".concat(renderProblem(problem), "\n"));
-      for (const warning of warnings) {
-        runtime.stderr.write("warning: ".concat(warning.message, "\n"));
+    } catch (err) {
+      runtime.logger?.endRun(err);
+      const problem = withDefaultHint(err instanceof CliError ? err.problem : makeProblem("unexpected_error", "Unexpected error", 500, redactTextForSurface(err instanceof Error ? err.message : "unknown error", "unexpected_error")));
+      const exitCode = err instanceof CliError ? err.exitCode : ExitCode.Unexpected;
+      const warnings = appendLogSinkWarning(err instanceof CliError ? err.warnings : [], runtime.logger?.droppedLines() ?? 0);
+      if (json) {
+        runtime.stdout.write("".concat(JSON.stringify({ ...errorEnvelope(problem, { warnings }), ...resultContext(runtime) ? { context: resultContext(runtime) } : {} }), "\n"));
+      } else {
+        if (formatResultContext(runtime))
+          runtime.stderr.write("".concat(formatResultContext(runtime), "\n"));
+        runtime.stderr.write("".concat(renderProblem(problem), "\n"));
+        for (const warning of warnings) {
+          runtime.stderr.write("warning: ".concat(warning.message, "\n"));
+        }
+      }
+      return exitCode;
+    } finally {
+      clearResultContext(runtime);
+      const logger = runtime.logger;
+      if (logger) {
+        try {
+          await logger.close();
+        } catch {
+        }
       }
     }
-    return exitCode;
-  } finally {
-    clearResultContext(runtime);
-    const logger = runtime.logger;
-    if (logger) {
-      try {
-        await logger.close();
-      } catch {
-      }
-    }
-  }
+  });
 }
 
 // dist/node-runtime.js

@@ -120,13 +120,14 @@ METADATA: dict[str, Any] = {
         "composerIcon": "./assets/logo.png"
     }
 }
-# Claude plugin directory listing screenshots: media kit images on the public
-# site (the directory takes https:// URLs, not plugin files).
+# Claude plugin directory listing screenshots: 1600 px media kit exports on the
+# public site (the directory takes https:// URLs, not plugin files; it refuses a
+# listing that links a downloads/ path).
 LISTING_SCREENSHOTS = [
-    "https://screenrig.ai/static-resources/downloads/mediakit/photos/product/screenrig-product-agent-phone-9382822e.jpg",
-    "https://screenrig.ai/static-resources/downloads/mediakit/photos/product/screenrig-product-player-menu-board-2b09adb5.jpg",
-    "https://screenrig.ai/static-resources/downloads/mediakit/screenshots/dashboard/screenrig-dashboard-screens-a3891b64.png",
-    "https://screenrig.ai/static-resources/downloads/mediakit/screenshots/player/screenrig-player-cafe-menu-f7c4464e.png",
+    "https://screenrig.ai/static-resources/images/listing/screenrig-product-agent-phone-1b09e9cb.jpg",
+    "https://screenrig.ai/static-resources/images/listing/screenrig-product-player-menu-board-f576b5bb.jpg",
+    "https://screenrig.ai/static-resources/images/listing/screenrig-dashboard-screens-8872a836.png",
+    "https://screenrig.ai/static-resources/images/listing/screenrig-player-cafe-menu-4a966ecf.png",
 ]
 # Review scenarios and the creator-supplied recording for submission.
 SUBMISSION: dict[str, Any] = {

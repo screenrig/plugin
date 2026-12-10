@@ -7,9 +7,8 @@ description: Free, agent-driven digital signage. Put menus, announcements, dashb
 
 screenRIG puts content on TVs, kiosks and displays. You work through the
 screenRIG connector: tools whose names start with `screenrig_`,
-on the person's own account. The person installs a Player on each screen from
-[Downloads](https://screenrig.ai/downloads?utm_source=claude-directory&utm_medium=package&utm_campaign=tof-libs) (any browser:
-https://play.screenrig.ai); setup detail is in
+on the person's own account. The person installs a Player on each screen
+(any browser: https://play.screenrig.ai); every platform and its setup are in
 [Player setup](https://screenrig.ai/docs/players.md?utm_source=claude-directory&utm_medium=package&utm_campaign=tof-libs).
 
 Tool schemas own the arguments. Most tools cover a family and take an `action`
@@ -123,7 +122,7 @@ and MP4 or WebM video already encoded for screens.
 - **It has a public address.** `screenrig_media_write` action `import` takes an
   https address that answers with the file itself (not a page about it, no
   sign-in) and screenRIG fetches it, up to 200 MB. A share link from a drive
-  works when it is a direct download link.
+  works only when it opens the file itself.
 - **You can make an HTTP request** (a shell, or a sandbox allowed to reach
   the host in `upload_url`, which is screenRIG's file storage and not
   screenrig.ai). `screenrig_media_write` action `upload_create` with the file's
@@ -203,5 +202,5 @@ themselves: the full screenRIG plugin with its bundled CLI is at
 https://github.com/screenrig/plugin, with steps for each agent in
 [Set up your agent](https://screenrig.ai/docs/start?utm_source=claude-directory&utm_medium=package&utm_campaign=tof-libs) and every command in the
 [CLI reference](https://screenrig.ai/docs/cli?utm_source=claude-directory&utm_medium=package&utm_campaign=tof-libs). Installing it is the person's
-choice and action: do not download, install or run it yourself. Continue with
+choice and action: never fetch, install or run it yourself. Continue with
 the connector for everything else.

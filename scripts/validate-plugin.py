@@ -180,6 +180,10 @@ def check_directory_folder() -> None:
             continue
         if "\0" in text:
             errors.append(f"{name}: must hold no NUL byte")
+        found = re.search(r"download", text, re.IGNORECASE)
+        if found:
+            errors.append(f"{name}:{text.count(chr(10), 0, found.start()) + 1}: says or links \"download\", which the "
+                          "Claude plugin directory policy refuses as a command or web address; reword or relink")
         for offset, kind, sample in folder_scan_findings(text):
             errors.append(f"{name}:{text.count(chr(10), 0, offset) + 1}: {kind} ({sample!r}) reads as a credential read "
                           "to the Claude plugin directory scan; reword")
@@ -220,7 +224,7 @@ def check_directory_folder() -> None:
         errors.extend(f"{label}/skills/screenrig/SKILL.md:{line}: {problem}" for line, problem in taught_tool_errors(skill, tools))
     for fact in ("`screenrig_screen_write` action `pair`", "`screenrig_playlist_write` action `create`", "screenrig_screen_screenshot",
                  "screenrig_docs_search", "`screenrig_media_write` action `import`", "`screenrig_media_write` action `upload_create`", "screenrig_project_create",
-                 "https://github.com/screenrig/plugin", "do not download, install or run it yourself"):
+                 "https://github.com/screenrig/plugin", "never fetch, install or run it yourself"):
         if fact not in " ".join(skill.split()):
             errors.append(f"{label}/skills/screenrig/SKILL.md: required fact missing: {fact}")
     readme = (DIRECTORY_PLUGIN / "README.md").read_text(encoding="utf-8") if (DIRECTORY_PLUGIN / "README.md").is_file() else ""
