@@ -25,6 +25,8 @@ jobs:
         with:
           node-version: "22.23.4"
           package-manager-cache: false
+      - name: Use an npm CLI that enforces devEngines and allowScripts
+        run: npm install --global npm@11.21.3
       - name: Pack the pinned screenrig/cli commit
         run: |
           repository="screenrig/cli"
