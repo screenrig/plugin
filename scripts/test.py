@@ -1220,7 +1220,7 @@ class PluginFolderTests(unittest.TestCase):
         self.assertNotIn("icon", manifest)
         self.assertEqual(manifest["displayName"], "screenRIG")
         self.assertEqual(manifest["privacyPolicyUrl"], "https://screenrig.ai/privacy?utm_source=claude-directory&utm_medium=package&utm_campaign=tof-libs")
-        self.assertTrue(all(url.startswith("https://") for url in manifest["screenshots"]))
+        self.assertNotIn("screenshots", manifest)
         self.assertIn("screenrig-views", manifest["mcpServers"])
 
     def test_agents_folder_carries_the_other_hosts_manifests_and_logo(self) -> None:
@@ -1256,6 +1256,13 @@ class PluginFolderTests(unittest.TestCase):
         found = list(validator.errors)
         validator.errors.clear()
         self.assertEqual(found, [])
+
+    def test_directory_policy_matches_addresses_and_commands(self) -> None:
+        for text in ("see https://screenrig.ai/docs", "connect api.screenrig.ai", "mail help@example.com",
+                     "Install a Player", "run npm ci", "set $TOKEN", "edit .mcp.json", "[Add files](#add-files)"):
+            self.assertTrue(validator.DIRECTORY_POLICY_TEXT.search(text), text)
+        self.assertFalse(validator.DIRECTORY_POLICY_WORDS.search("[Privacy](https://screenrig.ai/privacy)"))
+        self.assertFalse(validator.DIRECTORY_POLICY_TEXT.search("Set up a Player; `screenrig_docs_search` finds the steps."))
 
     def test_validator_rejects_programs_and_extra_fields_in_the_directory_folder(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

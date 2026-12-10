@@ -150,6 +150,19 @@ DIRECTORY_OAUTH_FIELDS = {"clientId", "callbackPort", "authServerMetadataUrl", "
 DIRECTORY_SKILL_FIELDS = {"name", "description"}
 
 
+# The directory's policy (seen 2026-12-10): outside the top-level README,
+# changelog and license, and the manifest's link fields, no web address, bare
+# domain or email, install step, shell or download command, package manager,
+# variable, or settings, credential or agent file name. It matches words.
+DIRECTORY_POLICY_EXEMPT = {"README.md", "LICENSE", "CHANGELOG.md"}
+DIRECTORY_LINK_FIELDS = {"homepage", "repository", "privacyPolicyUrl", "termsOfServiceUrl", "supportUrl", "documentationUrl"}
+DIRECTORY_POLICY_ADDRESS = re.compile(r"[a-z][a-z0-9+.-]*://|\b[\w.+-]+@[\w-]+\.[\w.-]+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:ai|com|net|org|io|app|dev|co|tv)\b", re.IGNORECASE)
+DIRECTORY_POLICY_WORDS = re.compile(r"\b(?:install\w*|download\w*|shell|curl|wget|npm|npx|pnpm|yarn|pip|brew|sudo)\b"
+                                    r"|\$\{?[A-Za-z_]|\.mcp\.json|plugin\.json|\bREADME\b|CLAUDE\.md|AGENTS\.md|settings\.json|SessionStart|&#\d+;"
+                                    r"|\]\(#|\]\([^)]*\s", re.IGNORECASE)
+DIRECTORY_POLICY_TEXT = re.compile(DIRECTORY_POLICY_ADDRESS.pattern + "|" + DIRECTORY_POLICY_WORDS.pattern, re.IGNORECASE)
+
+
 def check_directory_folder() -> None:
     label = DIRECTORY_PLUGIN.relative_to(ROOT).as_posix()
     for relative in (".claude-plugin/plugin.json", ".mcp.json", "LICENSE", "README.md",
@@ -180,10 +193,12 @@ def check_directory_folder() -> None:
             continue
         if "\0" in text:
             errors.append(f"{name}: must hold no NUL byte")
-        found = re.search(r"download", text, re.IGNORECASE)
-        if found:
-            errors.append(f"{name}:{text.count(chr(10), 0, found.start()) + 1}: says or links \"download\", which the "
-                          "Claude plugin directory policy refuses as a command or web address; reword or relink")
+        if path.suffix == ".md":
+            policy = DIRECTORY_POLICY_WORDS if path.name in DIRECTORY_POLICY_EXEMPT else DIRECTORY_POLICY_TEXT
+            for found in policy.finditer(text):
+                errors.append(f"{name}:{text.count(chr(10), 0, found.start()) + 1}: {found.group(0)!r} fails the Claude "
+                              "plugin directory policy (web addresses, domains, emails, commands, install steps, "
+                              "package managers, variables and settings or agent file names); reword")
         for offset, kind, sample in folder_scan_findings(text):
             errors.append(f"{name}:{text.count(chr(10), 0, offset) + 1}: {kind} ({sample!r}) reads as a credential read "
                           "to the Claude plugin directory scan; reword")
@@ -196,6 +211,10 @@ def check_directory_folder() -> None:
             if re.search(r"\b(?:npm|pnpm|yarn|bun|pip|pipx|uv|npx|uvx|bunx|brew|cargo)\s+(?:i|install|add|config|dlx|run|x)\b", text):
                 errors.append(f"{name}: names a package manager command; link to the documentation instead")
     manifest = load(DIRECTORY_PLUGIN / ".claude-plugin" / "plugin.json")
+    for key, value in manifest.items():
+        if key not in DIRECTORY_LINK_FIELDS and DIRECTORY_POLICY_ADDRESS.search(json.dumps(value)):
+            errors.append(f"{label}/.claude-plugin/plugin.json: {key} holds a web address; the directory policy allows "
+                          f"one only in the link fields {', '.join(sorted(DIRECTORY_LINK_FIELDS))}")
     extra = sorted(set(manifest) - DIRECTORY_MANIFEST_FIELDS)
     if extra:
         errors.append(f"{label}/.claude-plugin/plugin.json: fields outside the directory's list: {', '.join(extra)}")
@@ -224,7 +243,7 @@ def check_directory_folder() -> None:
         errors.extend(f"{label}/skills/screenrig/SKILL.md:{line}: {problem}" for line, problem in taught_tool_errors(skill, tools))
     for fact in ("`screenrig_screen_write` action `pair`", "`screenrig_playlist_write` action `create`", "screenrig_screen_screenshot",
                  "screenrig_docs_search", "`screenrig_media_write` action `import`", "`screenrig_media_write` action `upload_create`", "screenrig_project_create",
-                 "https://github.com/screenrig/plugin", "never fetch, install or run it yourself"):
+                 "never fetch, set up or run it yourself"):
         if fact not in " ".join(skill.split()):
             errors.append(f"{label}/skills/screenrig/SKILL.md: required fact missing: {fact}")
     readme = (DIRECTORY_PLUGIN / "README.md").read_text(encoding="utf-8") if (DIRECTORY_PLUGIN / "README.md").is_file() else ""

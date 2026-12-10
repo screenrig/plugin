@@ -120,15 +120,6 @@ METADATA: dict[str, Any] = {
         "composerIcon": "./assets/logo.png"
     }
 }
-# Claude plugin directory listing screenshots: 1600 px media kit exports on the
-# public site (the directory takes https:// URLs, not plugin files; it refuses a
-# listing that links a downloads/ path).
-LISTING_SCREENSHOTS = [
-    "https://screenrig.ai/static-resources/images/listing/screenrig-product-agent-phone-1b09e9cb.jpg",
-    "https://screenrig.ai/static-resources/images/listing/screenrig-product-player-menu-board-f576b5bb.jpg",
-    "https://screenrig.ai/static-resources/images/listing/screenrig-dashboard-screens-8872a836.png",
-    "https://screenrig.ai/static-resources/images/listing/screenrig-player-cafe-menu-4a966ecf.png",
-]
 # Review scenarios and the creator-supplied recording for submission.
 SUBMISSION: dict[str, Any] = {
     "review": {
@@ -517,7 +508,8 @@ def base_manifest(metadata: dict[str, Any], release_version: str) -> dict[str, A
 
 def claude_listing(metadata: dict[str, Any]) -> dict[str, Any]:
     """Claude plugin directory listing fields: the name, the links shown beside
-    it and https screenshots. The icon is .claude-plugin/icon.png, the path the
+    it. Screenshots are added in the directory's portal: a manifest address
+    outside a link field fails its policy. The icon is .claude-plugin/icon.png, the path the
     directory looks for; nothing names it, because the directory holds a plugin
     for review when a manifest, command or script names an image. The directory
     takes that file only at a folder's first submit and refuses a later version
@@ -529,7 +521,6 @@ def claude_listing(metadata: dict[str, Any]) -> dict[str, Any]:
         "termsOfServiceUrl": metadata["interface"]["termsOfServiceURL"],
         "supportUrl": metadata["interface"]["supportURL"],
         "documentationUrl": "https://screenrig.ai/docs",
-        "screenshots": LISTING_SCREENSHOTS,
     }
 
 

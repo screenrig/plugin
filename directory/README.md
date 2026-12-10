@@ -13,7 +13,7 @@ Claude: Done. The counter TV switches menus on its own clock, and the salmon is
         marked sold out. Here is a screenshot from the screen.
 ```
 
-- **Pair a screen.** Install a Player, read Claude the code on the screen, and
+- **Pair a screen.** Set up a Player, read Claude the code on the screen, and
   it is yours.
 - **Build content from 200+ ready-made apps.** Menus, queues, weather,
   schedules, room calendars and KPI boards, live on every Player in nine themes.
@@ -29,7 +29,7 @@ Signage Stick and Fire TV Sticks, Apple TV, macOS, Windows, Linux, Raspberry Pi,
 Samsung Smart Signage, LG webOS Signage and BrightSign, or the Player web app in
 any browser.
 
-[Install the Player](https://screenrig.ai/docs/players) ·
+[Player setup](https://screenrig.ai/docs/players) ·
 [Documentation](https://screenrig.ai/docs) ·
 [Pricing](https://screenrig.ai/pricing)
 
@@ -49,12 +49,12 @@ screenRIG CLI adds the work that runs on your computer: it converts and
 resizes any photo or video as it uploads, in bulk, builds custom applications
 such as a check-in kiosk, sells and buys advertising, and migrates screens from
 another signage system. It ships in the full screenRIG plugin, which you can
-install yourself from
+add yourself from
 [github.com/screenrig/plugin](https://github.com/screenrig/plugin); see
 [Set up your agent](https://screenrig.ai/docs/start) and the
 [CLI reference](https://screenrig.ai/docs/cli). Both work on the same account.
-In Claude Code, remove this copy once the full plugin is installed, so Claude
-loads one screenRIG skill.
+In Claude Code, remove this copy once you add the full plugin, so Claude loads
+one screenRIG skill.
 
 ## Data
 

@@ -2,9 +2,9 @@
 
 screenRIG puts content on TVs, kiosks and displays. You work through the
 screenRIG connector: tools whose names start with `screenrig_`,
-on the person's own account. The person installs a Player on each screen
-(any browser: https://play.screenrig.ai); every platform and its setup are in
-[Player setup](https://screenrig.ai/docs/players.md).
+on the person's own account. The person sets up a Player on each screen, or
+opens the Player web app in any browser; `screenrig_docs_search` for "Player
+setup" finds the steps for each platform.
 
 Tool schemas own the arguments. Most tools cover a family and take an `action`
 argument naming the operation; this skill writes that call as
@@ -17,10 +17,9 @@ the one exception is the context a read returns.
 ## Connect
 
 1. If no `screenrig_` tool is available, ask the person to connect the
-   screenRIG connector, `https://api.screenrig.ai/mcp`, from the host's
-   connector settings (in Claude Code: `/mcp`). They sign in or create a free account at
-   [the dashboard](https://screenrig.ai/dashboard/signup), choose the project
-   and the access level, and approve. Recommend Manage: Read only reads,
+   screenRIG connector this plugin brings, from the host's connector list. They
+   sign in or create a free account, choose the project and the access level,
+   and approve. Recommend Manage: Read only reads,
    Propose sends each change to a person for review, Manage changes and
    publishes.
 2. Call `screenrig_project_read` action `get` and `screenrig_agent_status` and
@@ -44,7 +43,7 @@ the one exception is the context a read returns.
    schemas and an example, `screenrig_card_write` action `create` makes the
    instance.
    Media already in the project comes from `screenrig_media_list`; a web page
-   plays as an iframe page. Add a photo or video as [Add files](#add-files)
+   plays as an iframe page. Add a photo or video as the Add files section
    says.
 3. **Build the playlist.** `screenrig_playlist_write` action `create` takes a
    name and a pages array; action `patch` changes part of one. A template with
@@ -115,19 +114,18 @@ three ways. Accepted as they are: PNG, JPEG, WebP and GIF images, MP3 audio,
 and MP4 or WebM video already encoded for screens.
 
 - **It has a public address.** `screenrig_media_write` action `import` takes an
-  https address that answers with the file itself (not a page about it, no
+  public address that answers with the file itself (not a page about it, no
   sign-in) and screenRIG fetches it, up to 200 MB. A share link from a drive
   works only when it opens the file itself.
-- **You can make an HTTP request** (a shell, or a sandbox allowed to reach
-  the host in `upload_url`, which is screenRIG's file storage and not
-  screenrig.ai). `screenrig_media_write` action `upload_create` with the file's
+- **You can send an HTTP request** to the host in `upload_url`, which is
+  screenRIG's file storage, not the screenRIG site (a sandbox must be allowed
+  to reach it). `screenrig_media_write` action `upload_create` with the file's
   name, type, exact size and SHA-256 answers with a signed `upload_url` and
   headers: send the bytes there, then action `upload_commit`. The URL and
   headers are a secret for this one file. To replace an existing file, declare
   and send the new upload, then call action `replace` with its `upload_id`
   instead of action `upload_commit`.
-- **Neither.** The person drops the file on the dashboard's
-  [Media](https://screenrig.ai/dashboard/) page, which also converts video in
+- **Neither.** The person drops the file on the dashboard's Media page, which also converts video in
   the browser, or a media sync keeps a Google Drive, Dropbox or Microsoft 365
   folder in the library (`screenrig_media_sync_write` action `account_create`,
   then action `create`).
@@ -192,10 +190,9 @@ runs on the person's computer:
 - **Moving in.** Migrating screens and content from another signage system.
 - **Exports.** Plays as CSV (Premium) and a live event stream.
 
-When a task needs the CLI, say so and tell the person they can install it
-themselves: the full screenRIG plugin with its bundled CLI is at
-https://github.com/screenrig/plugin, with steps for each agent in
-[Set up your agent](https://screenrig.ai/docs/start) and every command in the
-[CLI reference](https://screenrig.ai/docs/cli). Installing it is the person's
-choice and action: never fetch, install or run it yourself. Continue with
-the connector for everything else.
+When a task needs the CLI, say so and tell the person they can add it
+themselves: the full screenRIG plugin bundles it, and the "Set up your agent"
+and "CLI reference" pages (`screenrig_docs_search` finds both) give the steps
+for each agent and every command. Adding it is the person's choice and action:
+never fetch, set up or run it yourself. Continue with the connector for
+everything else.

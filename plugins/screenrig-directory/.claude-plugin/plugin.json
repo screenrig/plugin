@@ -27,11 +27,5 @@
   "privacyPolicyUrl": "https://screenrig.ai/privacy?utm_source=claude-directory&utm_medium=package&utm_campaign=tof-libs",
   "termsOfServiceUrl": "https://screenrig.ai/terms?utm_source=claude-directory&utm_medium=package&utm_campaign=tof-libs",
   "supportUrl": "https://screenrig.ai/contact?utm_source=claude-directory&utm_medium=package&utm_campaign=tof-libs",
-  "documentationUrl": "https://screenrig.ai/docs?utm_source=claude-directory&utm_medium=package&utm_campaign=tof-libs",
-  "screenshots": [
-    "https://screenrig.ai/static-resources/images/listing/screenrig-product-agent-phone-1b09e9cb.jpg?utm_source=claude-directory&utm_medium=package&utm_campaign=tof-libs",
-    "https://screenrig.ai/static-resources/images/listing/screenrig-product-player-menu-board-f576b5bb.jpg?utm_source=claude-directory&utm_medium=package&utm_campaign=tof-libs",
-    "https://screenrig.ai/static-resources/images/listing/screenrig-dashboard-screens-8872a836.png?utm_source=claude-directory&utm_medium=package&utm_campaign=tof-libs",
-    "https://screenrig.ai/static-resources/images/listing/screenrig-player-cafe-menu-4a966ecf.png?utm_source=claude-directory&utm_medium=package&utm_campaign=tof-libs"
-  ]
+  "documentationUrl": "https://screenrig.ai/docs?utm_source=claude-directory&utm_medium=package&utm_campaign=tof-libs"
 }
