@@ -5,6 +5,7 @@
     "screenrig_agent_status",
     "screenrig_alert_read",
     "screenrig_alert_write",
+    "screenrig_application_manage",
     "screenrig_application_read",
     "screenrig_application_write",
     "screenrig_audit_list",
