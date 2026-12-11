@@ -133,11 +133,11 @@ function registerGlobalOptions(root) {
 
 // dist/cli-commands/index.js
 var COMMAND_BUNDLES = {
-  account: () => import("./account-A2EPENKH.js"),
+  account: () => import("./account-VKFD7AVX.js"),
   ads: () => import("./ads-UN5WX5AR.js"),
   media: () => import("./media-OEFXCAH2.js"),
   playlists: () => import("./playlists-WZP4PB27.js"),
-  screens: () => import("./screens-5S7CK3KC.js"),
+  screens: () => import("./screens-4B7OIIC3.js"),
   monitoring: () => import("./monitoring-NECTR5XV.js"),
   integrations: () => import("./integrations-XQH6Z2HS.js"),
   migrate: () => import("./migrate-4AQWKMPT.js"),
@@ -182,6 +182,7 @@ var TOP_LEVEL_COMMANDS = {
   audit: "integrations",
   feedback: "account",
   support: "account",
+  messages: "account",
   docs: "docs",
   doctor: "account",
   version: "account",
@@ -399,7 +400,7 @@ async function executeCommand(argv, runtime) {
     }
   }
   if (tree.helpRequested()) {
-    const { registerGuidance } = await import("./register-guidance-HJDRVTZB.js");
+    const { registerGuidance } = await import("./register-guidance-OVMNCIPJ.js");
     registerGuidance(tree.root);
     const help = describeHelp(tree.selected(), tree.inventoryRequested());
     return { envelope: successEnvelope(help), exitCode: ExitCode.Success, human: help.usage, output: "help" };

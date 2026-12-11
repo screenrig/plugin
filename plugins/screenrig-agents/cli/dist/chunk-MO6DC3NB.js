@@ -908,7 +908,8 @@ function maintenanceProblem(error, id, spec) {
   if (!(error instanceof CliError) || error.problem.next)
     return error;
   if (error.problem.code === "command_unsupported") {
-    return guided(error, { command: "screenrig screen show ".concat(id), reason: "Check the host capabilities. screen ".concat(spec.name, " reaches only a Player that declares ").concat(spec.type, "; to refresh content on any screen run screen reload.") }, "".concat(error.problem.detail, " Nothing was sent. A Player that does not declare the ").concat(spec.type, " capability in its host report (screen show lists host capabilities) cannot do this; this device's Player did not."));
+    const reason = spec.type === "update" ? "Check the host capabilities. For Android store installs, check Google Play or the Amazon Appstore for updates; ask the device administrator to update managed or sideloaded installs." : "Check the host capabilities. screen ".concat(spec.name, " reaches only a Player that declares ").concat(spec.type, "; to refresh content on any screen run screen reload.");
+    return guided(error, { command: "screenrig screen show ".concat(id), reason }, "".concat(error.problem.detail, " Nothing was sent. A Player that does not declare the ").concat(spec.type, " capability in its host report (screen show lists host capabilities) cannot do this; this device's Player did not."));
   }
   if (error.problem.code === "resource_conflict") {
     return guided(error, { command: "screenrig screen show ".concat(id), reason: "A screen still waiting to pair has no Player for ".concat(spec.name, ". Pair it first.") });

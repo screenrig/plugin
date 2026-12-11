@@ -161,7 +161,7 @@ import {
   wifiNameOption,
   wifiPasswordChecked,
   windowList
-} from "./chunk-4CUELHSC.js";
+} from "./chunk-MO6DC3NB.js";
 import {
   healthLines,
   screenHealthIssues
@@ -3240,7 +3240,7 @@ function registerScreenCommands(root, bind) {
   };
   maintenance(MAINTENANCE["clear-cache"], "Clear a screen's Player caches, or a fleet's", handleScreenClearCache, "The Player deletes its downloaded media, application packages and data caches,\n  keeps its pairing, identity and settings, then fetches the manifest and content\n  again; the screen can show its loading state while content refills. To refresh\n  content without clearing anything, run screen reload.", ["screenrig screen clear-cache scr_LOBBY", "screenrig screen clear-cache scr_LOBBY --expires-in 2h", "screenrig screen clear-cache --tag Lobby --yes"]);
   maintenance(MAINTENANCE["restart-app"], "Restart a screen's Player application, or a fleet's", handleScreenRestartApp, "The Player restarts its application, not the device: the Player process restarts\n  (a web Player reloads its page) and reports from the restarted process. To restart\n  the device, run screen reboot.", ["screenrig screen restart-app scr_LOBBY", "screenrig screen restart-app scr_LOBBY --expires-in 2h", "screenrig screen restart-app --tag Lobby --yes"]);
-  maintenance(MAINTENANCE["update-software"], "Update a screen's Player to the newest release, or a fleet's", handleScreenUpdateSoftware, "The Player checks for the newest Player release now and installs it where its\n  platform lets the Player update itself (a web Player updates its service worker,\n  then reloads). done with cause up_to_date means the newest release already runs;\n  updated means a release was installed. A Player installed from a store or managed\n  by a device manager does not declare the capability and updates through that channel.", ["screenrig screen update-software scr_LOBBY", "screenrig screen update-software scr_LOBBY --expires-in 2h", "screenrig screen update-software --tag Lobby --yes"]);
+  maintenance(MAINTENANCE["update-software"], "Update a screen's Player to the newest release, or a fleet's", handleScreenUpdateSoftware, "Checks for the newest Player release and installs it on a Player that declares\n  update. The web Player updates its service worker, then reloads. For Android store\n  installs, check Google Play or the Amazon Appstore for updates; ask the device\n  administrator to update managed or sideloaded installs. done with cause up_to_date\n  means the newest release already runs; updated means the new release started.", ["screenrig screen update-software scr_LOBBY", "screenrig screen update-software scr_LOBBY --expires-in 2h", "screenrig screen update-software --tag Lobby --yes"]);
   const commandGroup = screen.command("command").description("Manage the commands asked of a screen (reboot, reload, clear-cache, restart-app, update-software, network set)");
   commandGroup.command("cancel").description("Cancel a command still queued for an offline screen").argument("<id>", "Screen identifier").argument("<command_id>", "Command id: an entry of commands in screen show, or the reboot_id, reload_id or command_id of the request's answer").option("--expect-rev <REVISION>", "Optionally require this resource revision", revision).action(bind(handleScreenCommandCancel));
   const displayGroup = screen.command("display").description("Turn a screen's display on or off now, or clear that override");

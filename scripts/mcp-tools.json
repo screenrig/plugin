@@ -46,6 +46,7 @@
     "screenrig_media_sync_write",
     "screenrig_media_thumbnail",
     "screenrig_media_write",
+    "screenrig_messages",
     "screenrig_notification_delivery_read",
     "screenrig_notification_read",
     "screenrig_notification_write",

@@ -13,7 +13,7 @@ import {
 } from "./chunk-C4AIBGXH.js";
 import {
   GUIDANCE_NOTES_2
-} from "./chunk-OUDAE5S4.js";
+} from "./chunk-RXXRGDPK.js";
 import {
   __export
 } from "./chunk-3FYAGULW.js";
@@ -380,6 +380,9 @@ var GUIDANCE_EXAMPLES = {
   "support follow": ["--after 0 --timeout 60000"],
   "support close": ["--conversation-id sc_ID"],
   "support read": ["--conversation-id sc_ID --sequence 12"],
+  "messages list": ["", "--all --kind broadcast"],
+  "messages show": ["brc_BROADCASTAAAAAAA"],
+  "messages read": ["brc_BROADCASTAAAAAAA"],
   "docs search": ["schedule import", "rate_limited --limit 3"],
   "docs show": ["https://screenrig.ai/docs/cli", "https://screenrig.ai/docs/cli/schedules --section 'schedule import'"],
   "feedback bug": ['"Preview failed" --body-file report.md'],
