@@ -3,18 +3,18 @@ import { createRequire as screenrigCreateRequire } from "node:module";
 const require = screenrigCreateRequire(import.meta.url);
 import {
   FEED_REPEATABLE_FLAGS
-} from "./chunk-N22P2MEH.js";
+} from "./chunk-PIWF3M4R.js";
 import {
   Command,
   CommanderError,
   Option,
   nonnegativeInteger
-} from "./chunk-WHTBNMSO.js";
+} from "./chunk-MR45UYP2.js";
 import {
   LOG_SINK_DEGRADED_CODE,
   handleVersion,
   logSinkDegradedWarning
-} from "./chunk-AQ4GDS6N.js";
+} from "./chunk-VZ6SZ4PH.js";
 import "./chunk-TW2MCKG3.js";
 import {
   clearResultContext,
@@ -23,8 +23,8 @@ import {
   processRuntime,
   resultContext,
   successEnvelope
-} from "./chunk-BTVF4SDA.js";
-import "./chunk-VESAMTYG.js";
+} from "./chunk-GHXBEKFN.js";
+import "./chunk-643F6CQ2.js";
 import {
   CLI_VERSION,
   cliDistribution
@@ -41,12 +41,12 @@ import {
   commandExamples,
   commandNotes,
   commandRelationships
-} from "./chunk-ZGODO73V.js";
-import "./chunk-SJEB2KCV.js";
+} from "./chunk-CURKXN5Z.js";
+import "./chunk-P2NUBADA.js";
 import "./chunk-IYX5JHXW.js";
 import "./chunk-IZRCMRT5.js";
 import "./chunk-TXFBSTEK.js";
-import "./chunk-NLBUJ5N4.js";
+import "./chunk-GSWISFNA.js";
 import {
   CliError,
   ExitCode,
@@ -56,7 +56,7 @@ import {
   usageError,
   withDefaultHint,
   withLeakReporter
-} from "./chunk-VTB6H554.js";
+} from "./chunk-JJPWGFTH.js";
 import "./chunk-3FYAGULW.js";
 
 // dist/cli-errors.js
@@ -133,15 +133,15 @@ function registerGlobalOptions(root) {
 
 // dist/cli-commands/index.js
 var COMMAND_BUNDLES = {
-  account: () => import("./account-VKFD7AVX.js"),
-  ads: () => import("./ads-UN5WX5AR.js"),
-  media: () => import("./media-OEFXCAH2.js"),
-  playlists: () => import("./playlists-WZP4PB27.js"),
-  screens: () => import("./screens-4B7OIIC3.js"),
-  monitoring: () => import("./monitoring-NECTR5XV.js"),
-  integrations: () => import("./integrations-XQH6Z2HS.js"),
-  migrate: () => import("./migrate-4AQWKMPT.js"),
-  docs: () => import("./docs-PWI32QAT.js")
+  account: () => import("./account-EA44ZXXI.js"),
+  ads: () => import("./ads-MY7EK4K2.js"),
+  media: () => import("./media-URVBYQVA.js"),
+  playlists: () => import("./playlists-VKSMBQFP.js"),
+  screens: () => import("./screens-WDF27HNI.js"),
+  monitoring: () => import("./monitoring-WPZW7N6J.js"),
+  integrations: () => import("./integrations-7RPCJKFG.js"),
+  migrate: () => import("./migrate-LMKPQ7LS.js"),
+  docs: () => import("./docs-VVPJXAEY.js")
 };
 var TOP_LEVEL_COMMANDS = {
   project: "account",
@@ -400,7 +400,7 @@ async function executeCommand(argv, runtime) {
     }
   }
   if (tree.helpRequested()) {
-    const { registerGuidance } = await import("./register-guidance-OVMNCIPJ.js");
+    const { registerGuidance } = await import("./register-guidance-AO3YUYOX.js");
     registerGuidance(tree.root);
     const help = describeHelp(tree.selected(), tree.inventoryRequested());
     return { envelope: successEnvelope(help), exitCode: ExitCode.Success, human: help.usage, output: "help" };

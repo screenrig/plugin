@@ -2,10 +2,10 @@
   "schema": "screenrig.plugin-components-lock/v1",
   "cli": {
     "repository": "screenrig/cli",
-    "commit": "33fd21b3c532e88be2be55fb9ca2c01ed6bddf55",
+    "commit": "31a72a5961612b1b22ceffbea81a07195a3f7db0",
     "artifact": {
-      "file": "screenrig-cli.tgz",
-      "sha256": "4b59d09928b959be963eab7039cb7d89fea4b8f565fe8705e3696f6f559fa4b3"
+      "file": "screenrig-cli-landed.tgz",
+      "sha256": "ec10b78a36c841cfc166d38c45ee0802a6862a5d12e9d90b8e8dd7ba1247b77d"
     }
   }
 }
