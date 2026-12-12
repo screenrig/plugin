@@ -80,6 +80,12 @@ never with `--json`. `screenrig status` reports service availability.
 - Reuse an active saved connection. History and working directory do not prove
   enrollment. Production is the default; use another environment only when the
   user names it, and check `doctor`'s API origin before writing.
+- A new installation uses the client and short hostname when available.
+  Project members can see this name. If the person specifies a name or
+  wants the machine kept private, include `--name "Office displays"`
+  with their chosen name or a short description of the job on the first
+  `login` or `agent enroll`. The person responsible can rename it across
+  projects in the dashboard under Access → Properties → Name.
 - New user: ask only for the contact email, use sensible defaults for everything
   else, then `screenrig agent enroll --email ADDRESS --organization NAME`. NAME
   is the business or person the screens are for, as the conversation already

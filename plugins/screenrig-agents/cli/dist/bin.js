@@ -2,35 +2,6 @@
 import { createRequire as screenrigCreateRequire } from "node:module";
 const require = screenrigCreateRequire(import.meta.url);
 import {
-  FEED_REPEATABLE_FLAGS
-} from "./chunk-N22P2MEH.js";
-import {
-  Command,
-  CommanderError,
-  Option,
-  nonnegativeInteger
-} from "./chunk-WHTBNMSO.js";
-import {
-  LOG_SINK_DEGRADED_CODE,
-  handleVersion,
-  logSinkDegradedWarning
-} from "./chunk-AQ4GDS6N.js";
-import "./chunk-TW2MCKG3.js";
-import {
-  clearResultContext,
-  errorEnvelope,
-  formatResultContext,
-  processRuntime,
-  resultContext,
-  successEnvelope
-} from "./chunk-BTVF4SDA.js";
-import "./chunk-VESAMTYG.js";
-import {
-  CLI_VERSION,
-  cliDistribution
-} from "./chunk-BFLHHH47.js";
-import "./chunk-P3D5NU6C.js";
-import {
   commandFromArgv,
   commandPath,
   findCommand,
@@ -38,15 +9,46 @@ import {
   invocationFlags
 } from "./chunk-DLIFEV74.js";
 import {
+  FEED_REPEATABLE_FLAGS
+} from "./chunk-JJIPVFIC.js";
+import {
+  Command,
+  CommanderError,
+  Option,
+  nonnegativeInteger
+} from "./chunk-BPPQLM66.js";
+import {
   commandExamples,
   commandNotes,
   commandRelationships
-} from "./chunk-ZGODO73V.js";
-import "./chunk-SJEB2KCV.js";
-import "./chunk-IYX5JHXW.js";
+} from "./chunk-GLASR3K6.js";
+import {
+  LOG_SINK_DEGRADED_CODE,
+  handleVersion,
+  logSinkDegradedWarning
+} from "./chunk-BMMIRLDU.js";
+import "./chunk-TW2MCKG3.js";
+import {
+  clearResultContext,
+  formatResultContext,
+  resultContext
+} from "./chunk-L3HMK7TK.js";
+import {
+  processRuntime
+} from "./chunk-HPYPICKA.js";
+import {
+  errorEnvelope,
+  successEnvelope
+} from "./chunk-LABNDFL5.js";
+import "./chunk-WV6K3C7G.js";
 import "./chunk-IZRCMRT5.js";
-import "./chunk-TXFBSTEK.js";
-import "./chunk-NLBUJ5N4.js";
+import "./chunk-UEF6L7X6.js";
+import {
+  CLI_VERSION,
+  cliDistribution
+} from "./chunk-DI5RRCKV.js";
+import "./chunk-RSXEZUCE.js";
+import "./chunk-FHX5YTTO.js";
 import {
   CliError,
   ExitCode,
@@ -56,7 +58,9 @@ import {
   usageError,
   withDefaultHint,
   withLeakReporter
-} from "./chunk-VTB6H554.js";
+} from "./chunk-I3OHWFXH.js";
+import "./chunk-IYX5JHXW.js";
+import "./chunk-TXFBSTEK.js";
 import "./chunk-3FYAGULW.js";
 
 // dist/cli-errors.js
@@ -133,15 +137,15 @@ function registerGlobalOptions(root) {
 
 // dist/cli-commands/index.js
 var COMMAND_BUNDLES = {
-  account: () => import("./account-A2EPENKH.js"),
-  ads: () => import("./ads-UN5WX5AR.js"),
-  media: () => import("./media-OEFXCAH2.js"),
-  playlists: () => import("./playlists-WZP4PB27.js"),
-  screens: () => import("./screens-5S7CK3KC.js"),
-  monitoring: () => import("./monitoring-NECTR5XV.js"),
-  integrations: () => import("./integrations-XQH6Z2HS.js"),
-  migrate: () => import("./migrate-4AQWKMPT.js"),
-  docs: () => import("./docs-PWI32QAT.js")
+  account: () => import("./account-O5MPNDGJ.js"),
+  ads: () => import("./ads-BCUZWJXE.js"),
+  media: () => import("./media-4BYBMQ4E.js"),
+  playlists: () => import("./playlists-QDOKNSPV.js"),
+  screens: () => import("./screens-C6SCSG25.js"),
+  monitoring: () => import("./monitoring-HOG3KWK6.js"),
+  integrations: () => import("./integrations-IJSAKJQC.js"),
+  migrate: () => import("./migrate-CNBT2A7A.js"),
+  docs: () => import("./docs-HWU47QRR.js")
 };
 var TOP_LEVEL_COMMANDS = {
   project: "account",
@@ -182,6 +186,7 @@ var TOP_LEVEL_COMMANDS = {
   audit: "integrations",
   feedback: "account",
   support: "account",
+  messages: "account",
   docs: "docs",
   doctor: "account",
   version: "account",
@@ -399,7 +404,7 @@ async function executeCommand(argv, runtime) {
     }
   }
   if (tree.helpRequested()) {
-    const { registerGuidance } = await import("./register-guidance-HJDRVTZB.js");
+    const { registerGuidance } = await import("./register-guidance-D55CB33T.js");
     registerGuidance(tree.root);
     const help = describeHelp(tree.selected(), tree.inventoryRequested());
     return { envelope: successEnvelope(help), exitCode: ExitCode.Success, human: help.usage, output: "help" };
