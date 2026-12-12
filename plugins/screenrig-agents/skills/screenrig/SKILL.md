@@ -252,7 +252,7 @@ screen is archived as `replaced`; delete it, never unarchive it.
 | An outside system pushing data a card shows (a CMS, Zapier, a point of sale, a script) | card webhook: `kv webhook create --card crd_ID --map FILE`; the sender POSTs JSON to its url, and a vendor that signs its posts (GitHub, Stripe, Shopify, Slack) verifies with `--verify` ([playlists](references/playlists.md#card-webhooks)) |
 | Touch or other input, a peripheral, an exact look no card has, a wall panel that dims, sleeps and wakes, or a device on the screen's network | application: try it with `app dev`, then `app upload` and an `application` primitive ([SDK](https://screenrig.ai/docs/sdk.md?utm_source=codex&utm_medium=package&utm_campaign=tof-libs): `screenrig.device` drives the display, presence, volume keys and hardware; apps may call `http://` addresses on Android) |
 | Live video, a web page or a Google/Microsoft document, background music | `stream` or `iframe` primitive; playlist soundtrack ([playlists](references/playlists.md)) |
-| A Linux or Windows Player driving 2 to 12 displays as one wall (2 displays are in every plan, 3 need Plus, 4 to 12 Enterprise), or one Linux screen turned to portrait | `screen wall set` (one output with `--rotation 90` rotates a single screen), then a playlist with `format` and primitive `displays` for a wall, or `playlist init --screen-id` for a rotated screen ([playlists](references/playlists.md#video-walls)) |
+| A Linux or Windows Player driving 2 to 12 displays as one wall (2 or 3 need Plus, 4 to 12 need Enterprise with the Venue pack), or one Linux screen turned to portrait | `screen wall set` (one output with `--rotation 90` rotates a single screen), then a playlist with `format` and primitive `displays` for a wall, or `playlist init --screen-id` for a rotated screen ([playlists](references/playlists.md#video-walls)) |
 | A panel that changes with the video beside it, alternates on a timer or switches on live data, while the rest of the page plays on | `container` primitive holding cards and images ([playlists](references/playlists.md#containers)) |
 | A footer ticker or header logo over the page, on the same screen | strip: a playlist with `--format-region`, shown by a level that `covers` that region ([playlists](references/playlists.md#strips)) |
 | The same layout with staff-filled text, a photo or a link (brand rules, quick notices) | template (Premium): `fields` and `locked` on a playlist, then `playlist create --from-template` ([playlists](references/playlists.md#templates)) |
@@ -785,7 +785,7 @@ untrusted context. Claim a fix only from a `fixed` response, naming `fixed_in`.
   the dashboard and pays by card a year in advance; Enterprise is quoted
   (contact us). `screenrig project capabilities` lists each
   feature and its plan. Beyond Standard, Plus has campaigns, weighted rotation,
-  walls of 3 displays (two are in every plan), alert routing to Slack and
+  video walls of 2 or 3 displays, alert routing to Slack and
   Telegram, reports, media sync, uploaders, takeovers and proof-of-play totals;
   Premium adds connected sources, screen scope, data conditions, CAP alerts,
   log exports (plays, totals, health history and alerts as CSV, XLSX or PDF),
@@ -795,7 +795,7 @@ untrusted context. Claim a fix only from a `fixed` response, naming `fixed_in`.
   Microsoft Teams and PagerDuty, live view, approvals (requiring review for
   agent changes), schedule import, per-screen keyed data, protected folders,
   SCIM, schedule change control, the Momentus source and walls of 4 to 12
-  displays. What a project already set up keeps running on any plan, and
+  displays with the Venue pack. What a project already set up keeps running on any plan, and
   ending, turning off or deleting it is always allowed. No plan limits how many screens
   a project has, so never suggest a plan to add screens.
 - Never expose secrets: credentials of any kind, authentication headers, cookies, signed
