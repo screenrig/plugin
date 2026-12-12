@@ -10,7 +10,8 @@ the server's answer wins over anything cached. Flags and examples:
 ## Buying
 
 1. A person claims the emailed buyer invitation in the dashboard; admission is
-   by invitation only. `ads networks list|show` reads the sellers, screens, slots
+   by invitation only. Invited buyers can buy ads on Plus and higher seller
+   networks on any plan without paying for a seller plan. `ads networks list|show` reads the sellers, screens, slots
    and per-play rates this membership permits. An empty list means no permission.
 2. Read `billing balance` (the project's funds for ads), upload creative with `media upload`, bind it with
    `ads creatives create --media-id ID --copy TEXT`.
@@ -29,6 +30,13 @@ the server's answer wins over anything cached. Flags and examples:
 
 ## Selling
 
+Selling ad slots (creating and configuring a seller network, setting rates,
+opting screens in, creating or enabling slots, inviting buyers, updating
+memberships and approving buyer creatives) needs Plus and above (serving fees:
+30% on Plus, 20% on Premium and Education, 10% on Enterprise). Existing
+networks keep serving after a downgrade and can be wound down (opting screens
+out, disabling slots or revoking memberships).
+
 Opt screens in with `ads inventory update`, set the network and default rate
 (`ads network create|rate`), define slots (`ads slots create|update`; `--vast-tag-url`
 sets your own VAST fallback), invite buyers (`invitations create --kind ad-buyer --email ADDRESS --screen-id ID
@@ -43,7 +51,7 @@ audience estimate for a screen; reports then show `estimated_impressions`
 
 ## Direct campaigns
 
-A direct campaign is the seller's own deal with an advertiser who does not use
+A direct campaign (Premium feature) is the seller's own deal with an advertiser who does not use
 screenRIG. It plays on the project's opted-in screens and moves no money: the
 seller bills the advertiser, and the recorded `price` (`cpm` or `flat` with a
 currency) only values the report. `ads direct create FILE` takes `name`,

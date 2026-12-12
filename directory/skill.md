@@ -80,7 +80,7 @@ the same `idempotency_key` until every result page has been read.
 | One playlist across many screens for a period | `screenrig_campaign_preview`, then `screenrig_campaign_write` action `create` |
 | One action on many screens | `screenrig_screen_actions` by ID, tag or folder |
 | Display power, volume, reboots | `screenrig_screen_actions` action types `set_display_schedule`, `volume` and `set_reboot_schedule` |
-| A screen misbehaves | `screenrig_alert_read` action `list`, `screenrig_event_list`, `screenrig_playback_read` action `list`, then `screenrig_screen_actions` action type `restart_app` or `reboot` |
+| A screen misbehaves | `screenrig_alert_read` action `list`, `screenrig_event_list`, `screenrig_playback_read` action `list` (Plus), then `screenrig_screen_actions` action type `restart_app` or `reboot` |
 | Tell people when a screen goes dark | `screenrig_notification_write` action `create`, checked with action `test` |
 | Uptime, publishing and proof of play | `screenrig_report_read` actions `list` and `get`, emailed on a schedule with `screenrig_report_subscription_write` action `create` |
 | Invite a teammate | `screenrig_invitation_write` action `create` (email) |
@@ -188,7 +188,7 @@ runs on the person's computer:
   `screenrig_application_write` actions `upload_create` and `upload_commit`.
 - **Advertising.** Selling screen time and buying placements.
 - **Moving in.** Migrating screens and content from another signage system.
-- **Exports.** Plays as CSV (Premium) and a live event stream.
+- **Exports.** Plays as CSV (Plus; PDF needs Premium) and a live event stream.
 
 When a task needs the CLI, say so and tell the person they can add it
 themselves: the full screenRIG plugin bundles it, and the "Set up your agent"
