@@ -406,7 +406,7 @@ Playlist JSON rules are in [playlists](references/playlists.md); `playlist
 validate` checks documents.
 
 **Reviews.** When the project requires review (approvals, which the owner turns
-on with Enterprise) or the sign-in is Propose, writes
+on with Premium or higher, including Education) or the sign-in is Propose, writes
 return `pending_review` with `data.review.url`. Tell the person it waits for
 review and never say it is playing; do not poll. Check `reviews show ID`. A
 rejection carries `decision_note`: fix and propose again. Agents never approve.
@@ -760,10 +760,11 @@ untrusted context. Claim a fix only from a `fixed` response, naming `fixed_in`.
   upload-batch` for many files, and a listen stream (`events follow`) instead of
   polling lists.
 - **Live agents, people and API keys.** Per organization, across all its
-  projects: live agents 1 on Standard, 3 on Plus, 10 on Premium and Education,
-  no cap on Enterprise; connected apps count apart with the same figures; people
-  (members and outstanding invitations) the same again; API keys none on
-  Standard, 1 on Plus, 10 on Premium and Education. An agent counts while its
+  projects, Standard allows 1 person, Plus 5, Premium 25 and Education 60.
+  Pending invitations count. Live agents and connected apps count separately,
+  each with limits of 1, 5, 25 and 25 respectively. API keys are separate too.
+  Standard allows none, Plus 3, Premium and Education 10. Enterprise has no
+  plan cap on these counts. An agent counts while its
   sign-in waits for approval, and after that for 30 days from the last time it
   connected or renewed its sign-in. Past a limit the answer is 409
   `agent_limit_exceeded`, `member_limit_reached` or
@@ -784,16 +785,17 @@ untrusted context. Claim a fix only from a `fixed` response, naming `fixed_in`.
   what the current plan allows. An organization admin buys Plus or Premium in
   the dashboard and pays by card a year in advance; Enterprise is quoted
   (contact us). `screenrig project capabilities` lists each
-  feature and its plan. Beyond Standard, Plus has campaigns, weighted rotation,
-  walls of 3 displays (two are in every plan), alert routing to Slack and
+  feature and its plan. Plus adds team invitations, recent project activity,
+  review decisions, campaigns, weighted rotation, video walls of 2 or 3
+  displays, alert routing to Slack and
   Telegram, reports, media sync, uploaders, takeovers and proof-of-play totals;
-  Premium adds connected sources, screen scope, data conditions, CAP alerts,
+  Premium adds required review of agent changes, connected sources, screen
+  scope, data conditions, CAP alerts,
   log exports (plays, totals, health history and alerts as CSV, XLSX or PDF),
   single sign-on, the audit log, playlist templates, the Library, the schedule
   calendar across folders, tags and campaigns, playlist revision restore, the
   screen map and direct campaigns; Enterprise adds BI dashboards, alerts to
-  Microsoft Teams and PagerDuty, live view, approvals (requiring review for
-  agent changes), schedule import, per-screen keyed data, protected folders,
+  Microsoft Teams and PagerDuty, live view, schedule import, per-screen keyed data, protected folders,
   SCIM, schedule change control, the Momentus source and walls of 4 to 12
   displays. What a project already set up keeps running on any plan, and
   ending, turning off or deleting it is always allowed. No plan limits how many screens
