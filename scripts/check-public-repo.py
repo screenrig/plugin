@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BUNDLE = ROOT / "plugins" / "screenrig"
 AGENTS_BUNDLE = ROOT / "plugins" / "screenrig-agents"
-# Claude installs BUNDLE; Codex, Grok and OpenClaw install AGENTS_BUNDLE.
+# Claude and Grok install BUNDLE; Codex and OpenClaw install AGENTS_BUNDLE.
 BUNDLES = (BUNDLE, AGENTS_BUNDLE)
 PRODUCT_VERSION = re.compile(r"^\d{2}\.(?:0[1-9]|1[0-2])\.[1-9]\d*$")
 
