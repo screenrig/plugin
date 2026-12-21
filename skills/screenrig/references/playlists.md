@@ -221,10 +221,10 @@ exported.
 ## Video walls
 
 A kiosk-installed Linux Player or a Windows Player drives 2 to 12 displays as
-one wall (2 displays are in every plan, 3 need Plus, 4 to 12 Enterprise: a wall
-or wall playlist format the plan lacks is `feature_not_in_plan`; a schedule,
-campaign or fleet schedule lock to display 2 is free and display 3 or higher
-needs Plus). Set it with `screenrig screen
+one wall. A wall or playlist format of 2 or 3 displays needs Plus. For 4 to
+12 displays, use Enterprise with the Venue pack. A schedule entry, campaign
+or fleet schedule locked to display 2 or higher needs Plus. A plan without
+the feature returns `feature_not_in_plan`. Set the wall with `screenrig screen
 wall set SCREEN_ID --outputs HDMI-A-1,HDMI-A-2 --arrangement row|column|grid
 [--columns N] [--rotation 0|90|180|270]` (outputs from `screen show`, such as `HDMI-A-1` on Linux or
 `DISPLAY1` on Windows, listed left to right, then top to bottom; `--arrangement`
