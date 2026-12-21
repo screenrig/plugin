@@ -77,7 +77,7 @@ the logo lives in the agents folder.
   folders; add new ones there when you generate them. `main` carries the
   released version and the workspace release stamps and tags it. CI neither
   versions nor tags; do not hand-edit versions.
-- The launcher preflights Node.js 22.23.4+, 24.22.1+, or 26.12.1+ (excluding
+- The launcher preflights Node.js 22.24.0+, 24.24.0+, or 26.15.0+ (excluding
   23.x and 25.x) and nothing else, prefers the package-relative
   `cli/dist/bin.js`, then the host's `*_PLUGIN_ROOT` variable (a source checkout
   sets `SCREENRIG_PLUGIN_ROOT`), never searches parent directories, adds no

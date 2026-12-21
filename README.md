@@ -52,7 +52,7 @@ If runtime approval blocks you, ask me immediately for approval of that action a
 ```
 
 Then install a Player on your screen and ask your agent to set up your first
-screen. Node.js 22.23.4+, 24.22.1+, or 26.12.1+ (excluding 23.x and 25.x) is
+screen. Node.js 22.24.0+, 24.24.0+, or 26.15.0+ (excluding 23.x and 25.x) is
 required.
 
 [Set up your agent](https://screenrig.ai/docs/start?utm_source=claude-directory&utm_medium=package&utm_campaign=tof-libs) ·

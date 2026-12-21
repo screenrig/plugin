@@ -422,9 +422,9 @@ async function bootstrap(argv, run) {
       message: "This package is not an enabled screenRIG plugin registered with the selected host." }] }, run ? 78 : 0);
     return;
   }
-  const [major, minor, patch] = process.versions.node.split(".").map(Number); const minimum = {22: [23, 4], 24: [22, 1], 26: [12, 1]}[major];
+  const [major, minor, patch] = process.versions.node.split(".").map(Number); const minimum = {22: [24, 0], 24: [24, 0], 26: [15, 0]}[major];
   if (!/^\d+\.\d+\.\d+$/.test(process.versions.node) || !(major > 26 || !!minimum && (minor > minimum[0] || minor === minimum[0] && patch >= minimum[1]))) {
-    usageError("screenRIG requires Node.js 22.23.4+, 24.22.1+, or 26.12.1+ (excluding 23.x and 25.x)."); process.exitCode = 69; return;
+    usageError("screenRIG requires Node.js 22.24.0+, 24.24.0+, or 26.15.0+ (excluding 23.x and 25.x)."); process.exitCode = 69; return;
   }
   const launcher = path.join(root, "skills", "screenrig", "scripts", "screenrig");
   if (run) {

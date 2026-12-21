@@ -10,44 +10,45 @@ import {
 } from "./chunk-DLIFEV74.js";
 import {
   FEED_REPEATABLE_FLAGS
-} from "./chunk-TGJ3P7EP.js";
+} from "./chunk-E6KBTZEK.js";
 import {
   Command,
   CommanderError,
   Option,
   nonnegativeInteger
-} from "./chunk-VH4A26EK.js";
+} from "./chunk-RXIV756S.js";
 import {
   commandExamples,
   commandNotes,
   commandRelationships
-} from "./chunk-GLASR3K6.js";
+} from "./chunk-LWHB725H.js";
 import {
   LOG_SINK_DEGRADED_CODE,
   handleVersion,
   logSinkDegradedWarning
-} from "./chunk-IWYBUTEF.js";
+} from "./chunk-2PW6CDTU.js";
 import "./chunk-ZJCPKAKD.js";
-import "./chunk-4A57P5A2.js";
 import {
   clearResultContext,
   formatResultContext,
-  processRuntime,
   resultContext
-} from "./chunk-A6BCY7IV.js";
+} from "./chunk-II6GR5DC.js";
+import {
+  processRuntime
+} from "./chunk-SLVROXKO.js";
 import {
   errorEnvelope,
   successEnvelope
-} from "./chunk-6BIS2XKJ.js";
-import "./chunk-WV6K3C7G.js";
-import "./chunk-IZRCMRT5.js";
-import "./chunk-UEF6L7X6.js";
+} from "./chunk-JYE4NZ2S.js";
+import "./chunk-KXCGH2BQ.js";
+import "./chunk-GZFBSWWB.js";
+import "./chunk-SIBANFMZ.js";
 import {
   CLI_VERSION,
   cliDistribution
-} from "./chunk-DI5RRCKV.js";
+} from "./chunk-CBXY3MFS.js";
 import "./chunk-RSXEZUCE.js";
-import "./chunk-FHX5YTTO.js";
+import "./chunk-HYMSSQIB.js";
 import {
   CliError,
   ExitCode,
@@ -57,10 +58,10 @@ import {
   usageError,
   withDefaultHint,
   withLeakReporter
-} from "./chunk-I3OHWFXH.js";
-import "./chunk-IYX5JHXW.js";
-import "./chunk-TXFBSTEK.js";
-import "./chunk-3FYAGULW.js";
+} from "./chunk-TRWXKDRT.js";
+import "./chunk-4ARAIJBB.js";
+import "./chunk-RYPWSNYB.js";
+import "./chunk-NZQ5YDS4.js";
 
 // dist/cli-errors.js
 function commandError(error, command) {
@@ -136,15 +137,15 @@ function registerGlobalOptions(root) {
 
 // dist/cli-commands/index.js
 var COMMAND_BUNDLES = {
-  account: () => import("./account-H3HBRQWT.js"),
-  ads: () => import("./ads-LKQSPK2K.js"),
-  media: () => import("./media-JBUPCTGG.js"),
-  playlists: () => import("./playlists-4C5IR6HM.js"),
-  screens: () => import("./screens-WZB64OEY.js"),
-  monitoring: () => import("./monitoring-4ZEYCCUB.js"),
-  integrations: () => import("./integrations-NQ337J3Z.js"),
-  migrate: () => import("./migrate-CHCSJBC3.js"),
-  docs: () => import("./docs-PXF2FM62.js")
+  account: () => import("./account-6DJA7B4K.js"),
+  ads: () => import("./ads-MXNLKOL4.js"),
+  media: () => import("./media-BNCDAYYJ.js"),
+  playlists: () => import("./playlists-OWRQA5P2.js"),
+  screens: () => import("./screens-4GSBVHBU.js"),
+  monitoring: () => import("./monitoring-VB4ULLXW.js"),
+  integrations: () => import("./integrations-7ZYFTWFN.js"),
+  migrate: () => import("./migrate-ZNMZJ23F.js"),
+  docs: () => import("./docs-WYV3Z6LN.js")
 };
 var TOP_LEVEL_COMMANDS = {
   project: "account",
@@ -403,7 +404,7 @@ async function executeCommand(argv, runtime) {
     }
   }
   if (tree.helpRequested()) {
-    const { registerGuidance } = await import("./register-guidance-PRP6SDXB.js");
+    const { registerGuidance } = await import("./register-guidance-ELZRR7DV.js");
     registerGuidance(tree.root);
     const help = describeHelp(tree.selected(), tree.inventoryRequested());
     return { envelope: successEnvelope(help), exitCode: ExitCode.Success, human: help.usage, output: "help" };
@@ -525,12 +526,12 @@ async function run(runtime = processRuntime()) {
 }
 
 // dist/node-runtime.js
-var NODE_RUNTIME_REQUIREMENT = "Node.js 22.23.4+, 24.22.1+, or 26.12.1+ (excluding 23.x and 25.x)";
+var NODE_RUNTIME_REQUIREMENT = "Node.js 22.24.0+, 24.24.0+, or 26.15.0+ (excluding 23.x and 25.x)";
 function nodeRuntimeSupported(version) {
   if (!/^\d+\.\d+\.\d+$/.test(version))
     return false;
   const [major = 0, minor = 0, patch = 0] = version.split(".").map(Number);
-  const minimum = { 22: [23, 4], 24: [22, 1], 26: [12, 1] }[major];
+  const minimum = { 22: [24, 0], 24: [24, 0], 26: [15, 0] }[major];
   return major > 26 || !!minimum && (minor > minimum[0] || minor === minimum[0] && patch >= minimum[1]);
 }
 
