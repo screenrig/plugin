@@ -653,7 +653,7 @@ def copy_docs(plugin_root: Path, folder: str = CLAUDE_FOLDER) -> None:
     if skill_target.exists():
         shutil.rmtree(skill_target)
     shutil.copytree(SKILLS, skill_target, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-    # skills.sh reads the canonical skill; bundled docs belong to their host listing.
+    # Credit links in each generated bundle to its host listing.
     source = "claude-directory" if folder == CLAUDE_FOLDER else "codex"
     for relative in ("README.md", "skills/screenrig/SKILL.md"):
         path = plugin_root / relative

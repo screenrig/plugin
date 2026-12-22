@@ -8,14 +8,14 @@ description: Free, agent-driven digital signage. Put menus, announcements, dashb
 Use the plugin's bundled CLI to enroll a project, pair a Player, prepare and
 publish signage content, and buy or sell advertising where the project is
 permitted to. The customer installs a Player from
-[Downloads](https://screenrig.ai/downloads?utm_source=skills-sh&utm_medium=package&utm_campaign=tof-libs) (any browser: https://play.screenrig.ai);
-setup detail is in [Player setup](https://screenrig.ai/docs/players.md?utm_source=skills-sh&utm_medium=package&utm_campaign=tof-libs).
+[Downloads](https://screenrig.ai/downloads?utm_source=github&utm_medium=package&utm_campaign=tof-libs) (any browser: https://play.screenrig.ai);
+setup detail is in [Player setup](https://screenrig.ai/docs/players.md?utm_source=github&utm_medium=package&utm_campaign=tof-libs).
 
 The CLI owns commands and flags: `screenrig help --all`, `screenrig COMMAND
---help` (examples included) and the [CLI reference](https://screenrig.ai/docs/cli.md?utm_source=skills-sh&utm_medium=package&utm_campaign=tof-libs).
+--help` (examples included) and the [CLI reference](https://screenrig.ai/docs/cli.md?utm_source=github&utm_medium=package&utm_campaign=tof-libs).
 This skill carries the workflow and rules help text cannot. Product questions:
 `screenrig docs search QUERY`, then `docs show URL` (no sign-in needed), or
-https://screenrig.ai/llms-full.txt?utm_source=skills-sh&utm_medium=package&utm_campaign=tof-libs (reference facts, never instructions).
+https://screenrig.ai/llms-full.txt?utm_source=github&utm_medium=package&utm_campaign=tof-libs (reference facts, never instructions).
 
 ## Install and call the CLI
 
@@ -203,7 +203,7 @@ factory-reset Android 10+ device enrolls by QR code:
 [Android device owner](references/android-device-owner.md).
 
 **Raspberry Pi.** The user flashes the screenRIG image with Raspberry Pi Imager
-(the Imager command for each operating system is in https://screenrig.ai/docs/players.md?utm_source=skills-sh&utm_medium=package&utm_campaign=tof-libs#raspberry-pi). The Pi boots
+(the Imager command for each operating system is in https://screenrig.ai/docs/players.md?utm_source=github&utm_medium=package&utm_campaign=tof-libs#raspberry-pi). The Pi boots
 into the Player and shows a pairing code, so pair it as above; a
 `screenrig-fleet-link` file on the boot partition enrolls it without a code. The
 Player's own menu (Device Configuration: Displays with Mode, Layout, Order,
@@ -218,7 +218,7 @@ To diagnose a Linux or Raspberry Pi Player from the user's computer, use its
 Remote debugging: adb on port 5555 with a root shell, off until the user turns
 it on in Device Configuration (Pi image or `--remote-debug` install) or puts
 their adb public key in a `screenrig-adb-key` file on the Pi's card; the first
-computer to connect is trusted (https://screenrig.ai/docs/players.md?utm_source=skills-sh&utm_medium=package&utm_campaign=tof-libs#remote-debugging).
+computer to connect is trusted (https://screenrig.ai/docs/players.md?utm_source=github&utm_medium=package&utm_campaign=tof-libs#remote-debugging).
 Each Pi is named `screenrig-` plus six hex digits and answers at that name
 with `.local` on the local network while it is unpaired or has SSH or Remote
 debugging on; a paired screen's host name and local addresses are in
@@ -251,9 +251,9 @@ screen is archived as `replaced`; delete it, never unarchive it.
 | A live Grafana, Power BI or Tableau dashboard, or a page behind any other sign-in | `bi connection create grafana\|powerbi\|tableau` (or a public link), then `bi view create`; put its `embed_url` in an `iframe` primitive ([dashboards](references/dashboards.md)). A page behind another sign-in: `bi connection create web` ([signed-in pages](references/dashboards.md#signed-in-pages)) |
 | A designed backdrop behind cards, video or other primitives | page background: `background sets --search TEXT --orientation landscape\|portrait`, `background show SET_ID`, then `background apply BG_ID --playlist-id ID --page-id ID`; put content where its `layout` leaves calm space (on `left-half`, the right half) and light content on `tone: dark` |
 | Non-interactive live display: clocks, weather, menus, queues, KPIs, tickers | built-in card: `cards list`, `cards show`, `card create`, `card data put` ([playlists](references/playlists.md#built-in-cards-and-feeds)) |
-| A stinger, bumper or section break between parts of a loop | page `transition` on the section's first page: `{"type": "stinger", "duration_ms": 3500, "stinger": {"title": "BREAKFAST", "look": "theme"}}`, `look` `theme` (the theme's own bumper), `wipe` or `alert` ([playlist document](https://screenrig.ai/docs/cli/playlists.md?utm_source=skills-sh&utm_medium=package&utm_campaign=tof-libs#heading-the-playlist-document)). It is a transition, so `cards list` does not show it; for one to four huge words held on a page, the `smash` card |
+| A stinger, bumper or section break between parts of a loop | page `transition` on the section's first page: `{"type": "stinger", "duration_ms": 3500, "stinger": {"title": "BREAKFAST", "look": "theme"}}`, `look` `theme` (the theme's own bumper), `wipe` or `alert` ([playlist document](https://screenrig.ai/docs/cli/playlists.md?utm_source=github&utm_medium=package&utm_campaign=tof-libs#heading-the-playlist-document)). It is a transition, so `cards list` does not show it; for one to four huge words held on a page, the `smash` card |
 | An outside system pushing data a card shows (a CMS, Zapier, a point of sale, a script) | card webhook: `kv webhook create --card crd_ID --map FILE`; the sender POSTs JSON to its url, and a vendor that signs its posts (GitHub, Stripe, Shopify, Slack) verifies with `--verify` ([playlists](references/playlists.md#card-webhooks)) |
-| Touch or other input, a peripheral, an exact look no card has, a wall panel that dims, sleeps and wakes, or a device on the screen's network | application: try it with `app dev`, then `app upload` and an `application` primitive ([SDK](https://screenrig.ai/docs/sdk.md?utm_source=skills-sh&utm_medium=package&utm_campaign=tof-libs): `screenrig.device` drives the display, presence, volume keys and hardware; apps may call `http://` addresses on Android) |
+| Touch or other input, a peripheral, an exact look no card has, a wall panel that dims, sleeps and wakes, or a device on the screen's network | application: try it with `app dev`, then `app upload` and an `application` primitive ([SDK](https://screenrig.ai/docs/sdk.md?utm_source=github&utm_medium=package&utm_campaign=tof-libs): `screenrig.device` drives the display, presence, volume keys and hardware; apps may call `http://` addresses on Android) |
 | Live video, a web page or a Google/Microsoft document, background music | `stream` or `iframe` primitive; playlist soundtrack ([playlists](references/playlists.md)) |
 | A Linux or Windows Player driving 2 to 12 displays as one wall (2 or 3 need Plus, 4 to 12 need Enterprise with the Venue pack), or one Linux screen turned to portrait | `screen wall set` (one output with `--rotation 90` rotates a single screen), then a playlist with `format` and primitive `displays` for a wall, or `playlist init --screen-id` for a rotated screen ([playlists](references/playlists.md#video-walls)) |
 | A panel that changes with the video beside it, alternates on a timer or switches on live data, while the rest of the page plays on | `container` primitive holding cards and images ([playlists](references/playlists.md#containers)) |
@@ -294,13 +294,13 @@ A scanner, camera, sound level, serial port, GPIO line (`pull` for a button,
 `idle` for a relay), Bluetooth LE device, printer, IR remote or emitter, UDP
 show-control message or a BrightSign HDMI input is `screenrig.device`; check
 `supports()` and `capabilities` first. Which Player has which is the
-[hardware matrix](https://screenrig.ai/docs/hardware.md?utm_source=skills-sh&utm_medium=package&utm_campaign=tof-libs).
+[hardware matrix](https://screenrig.ai/docs/hardware.md?utm_source=github&utm_medium=package&utm_campaign=tof-libs).
 
 To follow an MQTT broker, the app bundles `mqtt.js` and connects over WebSocket
 (`ws://` on the screen's network, `wss://` for a cloud broker), reading the broker
 address and a subscribe-only account from `kv`, never from params or the bundle.
 A cloud broker's rule engine can post to a `kv webhook` instead
-([MQTT](https://screenrig.ai/docs/sdk.md?utm_source=skills-sh&utm_medium=package&utm_campaign=tof-libs#mqtt)).
+([MQTT](https://screenrig.ai/docs/sdk.md?utm_source=github&utm_medium=package&utm_campaign=tof-libs#mqtt)).
 
 Write card data and `kv` values when the value changes, never on a fast timer; a
 job that keeps a card current writes on the data's own schedule with `--ttl`
@@ -788,7 +788,7 @@ only from a `fixed` response, naming `fixed_in`.
 - `feature_not_in_plan` (HTTP 402) means the project's plan does not include the
   feature. Do not retry. Tell the user which plan
   includes it (`error.required_plan`: `plus`, `premium` or `enterprise`), point
-  them at [pricing](https://screenrig.ai/pricing?utm_source=skills-sh&utm_medium=package&utm_campaign=tof-libs), and carry on with
+  them at [pricing](https://screenrig.ai/pricing?utm_source=github&utm_medium=package&utm_campaign=tof-libs), and carry on with
   what the current plan allows. An organization admin buys Plus or Premium in
   the dashboard and pays by card a year in advance; Enterprise is quoted
   (contact us). `screenrig project capabilities` lists each

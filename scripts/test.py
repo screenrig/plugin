@@ -1183,7 +1183,7 @@ class ListingAttributionTests(unittest.TestCase):
         self.assertEqual(tagged["remote"], "https://api.screenrig.ai/mcp")
         self.assertEqual(builder.listing_links(tagged, "codex"), tagged)
 
-    def test_bundled_docs_credit_their_host_instead_of_skills_sh(self) -> None:
+    def test_bundled_docs_credit_their_host(self) -> None:
         for folder, source in (("screenrig", "claude-directory"), ("screenrig-agents", "codex"),
                                ("screenrig-directory", "claude-directory")):
             for relative in ("README.md", "skills/screenrig/SKILL.md"):
@@ -1201,7 +1201,7 @@ class ListingAttributionTests(unittest.TestCase):
                     query = parse_qs(urlsplit(value).query)
                     self.assertEqual(query.get("utm_medium"), ["package"], value)
                     self.assertEqual(query.get("utm_campaign"), ["tof-libs"], value)
-                    self.assertIn(query.get("utm_source", [""])[0], ("claude-directory", "codex", "grok", "skills-sh"), value)
+                    self.assertIn(query.get("utm_source", [""])[0], ("claude-directory", "codex", "grok", "github"), value)
 
 
 class PluginFolderTests(unittest.TestCase):
@@ -1209,6 +1209,14 @@ class PluginFolderTests(unittest.TestCase):
 
     CLAUDE = ROOT / "plugins" / "screenrig"
     AGENTS = ROOT / "plugins" / "screenrig-agents"
+
+    def test_install_guides_point_to_the_official_plugin(self) -> None:
+        for root in (ROOT, self.CLAUDE, self.AGENTS):
+            for relative in ("README.md", "skills/screenrig/references/installation.md"):
+                with self.subTest(path=(root / relative).relative_to(ROOT)):
+                    guide = (root / relative).read_text(encoding="utf-8")
+                    self.assertIn("https://github.com/screenrig/plugin", guide)
+                    self.assertNotRegex(guide, r"(?i)\b(?:skills\.sh|npx\s+skills)\b")
 
     def test_comparison_tracks_executability_across_checkout_permissions(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
