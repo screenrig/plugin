@@ -1,6 +1,6 @@
 {
   "schema": "screenrig.cli-runtime-dependencies/v1",
-  "package_lock_sha256": "4b1d2e50a5331655d7e183c9145f709cdf295b5d60095706a0fd1cafe0ee28f1",
+  "package_lock_sha256": "cc3e5e07cc24066e3e2e8126aad525a91a38b151b997371eb67d914338154862",
   "packages": [
     {
       "path": "node_modules/ajv",
