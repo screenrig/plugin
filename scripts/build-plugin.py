@@ -1,19 +1,13 @@
 #!/usr/bin/env python3
 """Build the committed ScreenRig plugin folders from canonical sources.
 
-``plugins/screenrig`` is the Claude folder (``.claude-plugin/marketplace.json``
-installs it): no image, no font and no manifest but
-``.claude-plugin/plugin.json``. ``plugins/screenrig-agents`` is the folder Codex,
-Grok and OpenClaw install: the portable, Codex and OpenClaw manifests, the MCP
-declarations and the listing logo. ``plugins/screenrig-directory`` is the folder
-submitted to the Claude plugin directory, which accepts no script or program
-from this organization: a skill written for the remote MCP server, a README, the
-license, the manifest and ``.mcp.json``, built from ``directory/``: no image
-or font.
+Claude and Grok install ``plugins/screenrig`` through the Claude marketplace.
+Codex and OpenClaw install ``plugins/screenrig-agents``. Both bundle the CLI.
+The separate Claude directory submission in ``plugins/screenrig-directory``
+uses the remote MCP server and contains no scripts, programs, images or fonts.
 
-Pack sibling ``../cli`` or a ``--cli-artifact``. ``components.lock.json`` pins
-the bundled CLI: the commit CI packs and verifies, with the filename and
-SHA-256 of the tarball packed when the pin last moved.
+Pack sibling ``../cli`` or use ``--cli-artifact``. ``components.lock.json``
+records the bundled CLI commit, archive name and SHA-256.
 """
 
 from __future__ import annotations
@@ -705,8 +699,9 @@ def build(
     return output
 
 
-def file_mode(path: Path) -> int:
-    return stat.S_IMODE(path.stat().st_mode)
+def git_executable(path: Path) -> bool:
+    # Git records the owner execute bit. Other permissions depend on umask.
+    return bool(path.stat().st_mode & stat.S_IXUSR)
 
 
 def compare(expected: Path, actual: Path) -> list[str]:
@@ -718,7 +713,7 @@ def compare(expected: Path, actual: Path) -> list[str]:
     for relative in sorted(expected_files & actual_files):
         if not filecmp.cmp(expected / relative, actual / relative, shallow=False):
             changes.append(f"changed {relative}")
-        elif file_mode(expected / relative) != file_mode(actual / relative):
+        elif git_executable(expected / relative) != git_executable(actual / relative):
             changes.append(f"mode {relative}")
     return changes
 
@@ -731,7 +726,7 @@ def compare_docs(expected: Path, actual: Path, folder: str = CLAUDE_FOLDER) -> l
             changes.append(f"missing {relative}")
         elif not filecmp.cmp(source, target, shallow=False):
             changes.append(f"changed {relative}")
-        elif file_mode(source) != file_mode(target):
+        elif git_executable(source) != git_executable(target):
             changes.append(f"mode {relative}")
     return changes
 

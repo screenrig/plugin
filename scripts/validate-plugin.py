@@ -25,7 +25,7 @@ DIRECTORY_PLUGIN = ROOT / "plugins" / "screenrig-directory"
 PLUGIN_REPOSITORY = "https://github.com/screenrig/plugin"
 CLI_REPOSITORY = "git+https://github.com/screenrig/cli.git"
 # Every marketplace install clones this repository and copies one plugin folder
-# (plugins/screenrig for Claude, plugins/screenrig-agents for Codex, Grok and
+# (plugins/screenrig for Claude and Grok, plugins/screenrig-agents for Codex and
 # OpenClaw), so the repository and each folder have a budget. Raising one is the
 # operator's decision, not a fix. The repository budget holds both folders.
 BUDGET_REPO_FILES = 280
@@ -396,7 +396,7 @@ def check_package() -> None:
 
 
 def check_agents_package() -> None:
-    """plugins/screenrig-agents: the folder Codex, Grok and OpenClaw install."""
+    """plugins/screenrig-agents: the folder Codex and OpenClaw install."""
     required = [
         AGENTS_PLUGIN / "skills" / "screenrig" / "SKILL.md",
         AGENTS_PLUGIN / "skills" / "screenrig" / "scripts" / "screenrig",

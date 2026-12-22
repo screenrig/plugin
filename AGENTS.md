@@ -59,15 +59,14 @@ which is why the logo lives in the agents folder.
   manifests. Never edit `plugins/` by hand: change inputs and regenerate.
   Documentation-only change: `scripts/build-plugin.py --docs-only` (verify with
   `--docs-only --check`); it preserves the CLI, manifests and provenance.
-- `components.lock.json` pins the CLI commit the plugin bundles (commit,
-  filename, SHA-256). CI packs exactly that commit, requires it to be on
-  `screenrig/cli` `main`, and fails unless rebuilding from it leaves `plugins/`
-  unchanged; CI never commits. Nothing follows cli `main` by itself.
-- Move the pin in a plugin commit: with sibling `../cli` at the cli commit to
-  bundle, review `git log <pinned commit>..<new commit>` with its authors, run
-  `scripts/build-plugin.py` (it packs the sibling and rewrites the lock and
-  `plugins/`) and commit both. Bare `build-plugin.py` runs `npm run build` in
-  the sibling cli, which cleans `dist/`; `--cli-artifact` avoids it.
+- `components.lock.json` records the bundled CLI commit, archive name and
+  SHA-256. CI rebuilds that commit from `screenrig/cli` main and checks the
+  generated folders. A development build has a different digest after tagging.
+- For a refresh, review `git log OLD..NEW` in the CLI and use the verified
+  `screenrig-cli.tgz` from its tagged main build. Run
+  `python3 scripts/build-plugin.py --cli-artifact PATH/screenrig-cli.tgz --write-lock --cli-commit NEW`
+  and commit the lock and `plugins/` together. A bare build rewrites the
+  sibling CLI's `dist/`.
 - `release-version-files.json` inventories every version-bearing file in the
   plugin folders; add new ones there when you generate them. The workspace
   release stamps the version on `main` and tags it: never hand-edit versions.

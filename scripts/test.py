@@ -1205,12 +1205,25 @@ class ListingAttributionTests(unittest.TestCase):
 
 
 class PluginFolderTests(unittest.TestCase):
-    """Claude installs plugins/screenrig, which holds no image or font; the other hosts install plugins/screenrig-agents."""
+    """Claude and Grok install screenrig. Codex and OpenClaw install screenrig-agents."""
 
     CLAUDE = ROOT / "plugins" / "screenrig"
     AGENTS = ROOT / "plugins" / "screenrig-agents"
 
-    def test_claude_folder_holds_no_image_font_or_foreign_manifest(self) -> None:
+    def test_comparison_tracks_executability_across_checkout_permissions(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            expected, actual = Path(tmp) / "built", Path(tmp) / "checkout"
+            for root in (expected, actual):
+                root.mkdir()
+                (root / "file").write_text("same")
+            for built, checked in ((0o644, 0o600), (0o755, 0o700)):
+                (expected / "file").chmod(built)
+                (actual / "file").chmod(checked)
+                self.assertEqual(builder.compare(expected, actual), [])
+            (actual / "file").chmod(0o600)
+            self.assertEqual(builder.compare(expected, actual), ["mode file"])
+
+    def test_claude_folder_has_only_the_listing_icon_and_its_own_manifest(self) -> None:
         files = sorted(path.relative_to(self.CLAUDE).as_posix() for path in self.CLAUDE.rglob("*") if path.is_file())
         forbidden = tuple(validator.CLAUDE_FORBIDDEN_SUFFIXES)
         self.assertEqual([name for name in files if name.lower().endswith(forbidden)], [".claude-plugin/icon.png"])
