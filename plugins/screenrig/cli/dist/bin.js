@@ -22,6 +22,6 @@ if (!nodeRuntimeSupported(process.versions.node)) {
   process.exitCode = 69;
 } else {
   nodeModule.enableCompileCache?.();
-  const { run } = await import("./main-7KGYNXMJ.js");
+  const { run } = await import("./main-6LQHBQJH.js");
   process.exitCode = await run();
 }
