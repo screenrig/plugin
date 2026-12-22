@@ -93,8 +93,10 @@ never with `--json`. `screenrig status` reports service availability.
   ads without screens. When the person's message includes a screenRIG setup code
   (two groups of four letters and digits, like K7QX-2MPD), add
   `--setup-code CODE`; it only names their website visit. Report the dashboard
-  invitation; acceptance never gates CLI work. Authenticated commands return
-  `not_enrolled` until enrollment. Resume an interrupted enrollment unchanged.
+  invitation and carry on. If a command answers `email_verification_required`,
+  the new account confirms its email first: ask the person to open the
+  invitation and accept it, then repeat the command. Authenticated commands
+  return `not_enrolled` until enrollment. Resume an interrupted enrollment unchanged.
 - Data region: a new organization (enroll, or `project create ... --organization
   NAME`) stores uploaded content in one region, `--data-region us|ca|eu|apac`
   (United States, Canada, Europe, Asia-Pacific). Without it the organization
