@@ -1008,7 +1008,7 @@ function replacedByLines(screen) {
   const target = screen?.replaced_by;
   if (typeof target !== "string" || !isResourceID(target, "screen"))
     return [];
-  return ["Replaced by ".concat(target, ": its device now opens that screen, and a browser that still opens this screen's public URL plays that screen.")];
+  return ["Screen kept at replacement or recovery: ".concat(target, ". Its pairing is independent of this record.")];
 }
 function guided(error, next, detail) {
   return new CliError({ ...error.problem, ...detail === void 0 ? {} : { detail }, next }, error.exitCode, error.warnings);
@@ -1040,7 +1040,7 @@ function replaceProblem(error, id, withId) {
   if (error.problem.code === "resource_conflict" || error.problem.code === "screen_archived") {
     return guided(error, {
       command: "screenrig screen show ".concat(withId),
-      reason: "Replace needs two active screens with a paired Player: ".concat(id, ", which keeps its settings, and ").concat(withId, ", whose device takes over. Check both with screen show; a screen still waiting to pair has no Player yet. An archived screen is refused, and one archived as replaced cannot be restored.")
+      reason: "Both screens must be active. ".concat(id, " keeps its settings and ").concat(withId, " needs a paired Player. Check both with screen show. Unarchiving a replaced screen can resume playback on the previous device.")
     });
   }
   return error;

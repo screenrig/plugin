@@ -2,7 +2,7 @@ import { createRequire as screenrigCreateRequire } from "node:module";
 const require = screenrigCreateRequire(import.meta.url);
 import {
   register
-} from "./chunk-AXMJOUJY.js";
+} from "./chunk-5OGGTDEP.js";
 import "./chunk-MR54EUES.js";
 import "./chunk-R7XPIXQS.js";
 import "./chunk-SYL7RKMY.js";
@@ -13,7 +13,7 @@ import "./chunk-X7IBRY3Z.js";
 import "./chunk-QUFYJQPR.js";
 import "./chunk-DZHEXPGB.js";
 import "./chunk-35RZTEDY.js";
-import "./chunk-IFBNY5DR.js";
+import "./chunk-FNH4HCO3.js";
 import "./chunk-7X44XU45.js";
 import "./chunk-33Y6OFOT.js";
 import "./chunk-Q5DMHYQI.js";

@@ -525,7 +525,8 @@ def check_no_alternate_surfaces() -> None:
         "skills/screenrig/SKILL.md": ["screenrig version", "screenrig-plugin-freshness", "screenrig doctor",
             "not_enrolled", "agent enroll", "rate_limited", "quota_exceeded", "pending_review", "screenrig help --all",
             "screen list --state archived", "screen recover", "recovery_pending", "screen unarchive",
-            "unarchive alone does not bring it back"],
+            "unarchive alone does not bring it back", "screen replace", "deletable: true",
+            "screen_archive_required", "replaced_by", "device_reset", "device_unpair"],
         "skills/screenrig/references/installation.md": ["--trust", "marketplace add"],
     }
     for relative, facts in required_marketplace.items():

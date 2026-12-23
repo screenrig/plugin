@@ -65,6 +65,12 @@ calendar or another outside system.
 
 ## Run the fleet
 
+Archiving keeps a device paired. Replacement swaps the devices and archives
+the other screen with the previous device, if any. Recovery also keeps the
+previous pairing on a separate archived screen. Unarchiving can resume
+playback on the previous device. If it is unavailable, leave its record
+archived. Never reset the working replacement to remove an archive.
+
 For `screenrig_screen_actions`, `action.type` names the operation and
 `selector` chooses the screens. One screen uses
 `{by: ids, screen_ids: [ID]}`. In an immediate response, check each

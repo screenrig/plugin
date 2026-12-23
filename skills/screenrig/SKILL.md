@@ -226,22 +226,28 @@ with `.local` on the local network while it is unpaired or has SSH or Remote
 debugging on; a paired screen's host name and local addresses are in
 `screen show`.
 
-`screen archive` darkens a screen but keeps its playlist and binding. Before
-pairing a used display, run `screen list --state archived`. If `screen show` reports `recovery_pending`,
-confirm with the user that it is the same display, then `screen recover SCREEN_ID`
-and `screen unarchive SCREEN_ID`. A display that reset (`device_reset`) or
-unpaired (`device_unpair`) rotates its key, so unarchive alone does not bring it
-back and hands content to whatever holds the old key. Ask before undoing a
-`project` archive. With no recovery offered, pair the code as a new screen.
-A screen whose display holds a key is never deleted or unpaired remotely; to
-free that display, the user confirms a reset on the Player itself, then you pair
-the code it shows. Otherwise leave the screen archived.
+`screen archive` darkens a screen and keeps its playlist and pairing. Before
+pairing a used display, run `screen list --state archived` and inspect the
+record with `screen show SCREEN_ID`. After a reset or browser unpair,
+unarchive alone does not bring it back. If `recovery_pending` appears, confirm
+the display with the user before `screen recover SCREEN_ID`. The new key takes
+over the screen and the previous key moves to a separate archived record.
+Without an offer, pair the code as a new screen. Ask before using
+`screen unarchive SCREEN_ID` to resume playback.
 
-To swap failed hardware, pair the new device as its own screen, then
-`screen replace SCREEN_ID --with NEW_SCREEN_ID`. SCREEN_ID keeps its name, tags,
-playlist, schedules and history on the new device, and the device it had is cut
-off after fifteen minutes, so ask first when that one still works. The temporary
-screen is archived as `replaced`; delete it, never unarchive it.
+To replace hardware, pair the new device as its own screen, then run
+`screen replace SCREEN_ID --with NEW_SCREEN_ID`. The devices swap screens.
+SCREEN_ID keeps its name, tags, playlist, schedules and history. NEW_SCREEN_ID
+is archived as `replaced` and keeps the previous device, if any. Unarchiving it
+can show its content on that device.
+
+Before removing an archive, check `screen show` on that exact ID. Only offer
+`screen delete SCREEN_ID` if it reports `deletable: true`. If the flag is
+false or absent, or deletion returns `screen_archive_required`, leave it
+archived. Only the user resetting the Player paired to this record
+(`device_reset`) or unpairing in its browser (`device_unpair`) can release
+that pairing for deletion. Check again afterward. Never reset the working
+replacement or delete the screen named by `replaced_by` to release an archive.
 
 ## Choose the content path
 

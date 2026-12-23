@@ -161,7 +161,7 @@ import {
   wifiNameOption,
   wifiPasswordChecked,
   windowList
-} from "./chunk-IFBNY5DR.js";
+} from "./chunk-FNH4HCO3.js";
 import {
   healthLines,
   screenHealthIssues
@@ -731,23 +731,38 @@ function archiveReason(screen) {
   return typeof reason === "string" && ARCHIVE_REASON_PATTERN.test(reason) ? reason : void 0;
 }
 var ARCHIVE_REASON_TEXT = {
-  project: "An project or dashboard request archived it.",
-  device_reset: "The player was reset on the display. Its key is still bound to this screen. If the display now shows a pairing code, screen show may report recovery_pending: screen recover moves this screen to the display's new key and retires the old one, and the screen stays archived until screen unarchive.",
-  device_unpair: "The paired browser unpaired itself. Its device credential is still bound to this screen.",
-  replaced: "A screen replace moved this screen's device onto another screen, so this screen keeps no device binding."
+  project: "The project archived this screen.",
+  device_reset: "The Player was reset on the device. Unarchiving alone cannot reconnect a Player that has a new key.",
+  device_unpair: "The paired browser unpaired itself. Unarchiving alone cannot reconnect it."
 };
 function archivedLines(screen) {
   if (screen?.state !== "archived")
     return [];
   const reason = archiveReason(screen);
   const at = serverInstant(screen.archived_at);
-  const id = typeof screen.id === "string" && screen.id ? screen.id : "<id>";
-  return [
-    "Archived".concat(reason ? " (".concat(reason, ")") : "").concat(at ? " at ".concat(at) : ""),
-    ...reason && ARCHIVE_REASON_TEXT[reason] ? [ARCHIVE_REASON_TEXT[reason]] : [],
-    // A replaced screen holds no key, so there is nothing for unarchive to re-admit.
-    reason === "replaced" ? "screen unarchive cannot restore it; screen delete ".concat(id, " removes it.") : "Restore with screen unarchive ".concat(id, ". It re-admits the same key, so a display that still holds it resumes without re-pairing.")
-  ];
+  const id = typeof screen.id === "string" && isScreenId(screen.id) ? screen.id : "<id>";
+  const lines = ["Archived".concat(reason ? " (".concat(reason, ")") : "").concat(at ? " at ".concat(at) : "")];
+  if (reason === "replaced") {
+    if (screen.deletable === true) {
+      return [...lines, "No device is paired to this archive. It cannot be restored. To remove it, use screen delete ".concat(id, ".")];
+    }
+    if (screen.deletable !== false) {
+      return [...lines, "Replacement or recovery can leave a device paired to this archive. Leave it archived unless screen show reports deletable: true."];
+    }
+    return [
+      ...lines,
+      "The previous device is still paired to this archive. Unarchiving it can resume playback on that device.",
+      "Leave it archived unless that device is reset or unpaired on the device itself. Resetting or deleting another screen cannot release this pairing."
+    ];
+  }
+  if (reason && Object.hasOwn(ARCHIVE_REASON_TEXT, reason))
+    lines.push(ARCHIVE_REASON_TEXT[reason]);
+  if (screen.deletable === true) {
+    lines.push("To remove this record, use screen delete ".concat(id, "."));
+  } else if (reason !== "device_reset" && reason !== "device_unpair") {
+    lines.push("Restore with screen unarchive ".concat(id, ". A Player that still holds the pairing resumes without re-pairing."));
+  }
+  return lines;
 }
 function applicationsUnsupportedAt(screen) {
   return serverInstant(screen?.applications_unsupported?.at);
@@ -1219,12 +1234,23 @@ var handleScreenDelete = commandHandler(async (args, runtime, resolved) => {
   const ifMatch = flagString(args.flags, "expect-rev");
   if (!id)
     throw usageError("screen delete requires <id>.");
-  const response = await client.call({
-    method: "DELETE",
-    path: "/api/screens/".concat(id),
-    idempotent: true,
-    headers: ifMatch ? { "if-match": quotedRevision(ifMatch) } : void 0
-  });
+  let response;
+  try {
+    response = await client.call({
+      method: "DELETE",
+      path: "/api/screens/".concat(id),
+      idempotent: true,
+      headers: ifMatch ? { "if-match": quotedRevision(ifMatch) } : void 0
+    });
+  } catch (error) {
+    if (!(error instanceof CliError) || error.problem.code !== "screen_archive_required" || error.problem.next)
+      throw error;
+    const next = {
+      command: "screenrig screen show ".concat(id),
+      reason: "Check this screen's archive_reason and deletable flag. Archive it if active. If already archived, leave it there unless its own Player is reset or its browser unpairs. Leave any replacement device alone."
+    };
+    throw new CliError({ ...error.problem, next }, error.exitCode, error.warnings);
+  }
   return { envelope: jsonBody(response, client.requestId), exitCode: ExitCode.Success, human: "Deleted screen ".concat(id) };
 }, true);
 var handleScreenRotatePublicId = commandHandler(async (args, runtime, resolved) => {
@@ -1295,7 +1321,8 @@ var handleScreenRecover = commandHandler(async (args, runtime, resolved) => {
         ["public_id", screen?.public_id],
         ["platform", screen?.host?.platform]
       ]),
-      "The display now runs this screen with its new key; the previous key retires after a fifteen-minute grace window."
+      "This screen now uses the new key. The previous key moved to a separate archived screen marked replaced.",
+      ...screen?.state === "archived" ? ["This screen stays archived until you unarchive it."] : []
     ].join("\n")
   };
 }, true);
@@ -2619,7 +2646,8 @@ var handleScreenReplace = commandHandler(async (args, runtime, resolved) => {
       humanLines("Replaced the device of screen ".concat(id, " with the one paired as ").concat(withId), [
         ["revision", screen?.revision === void 0 ? void 0 : String(screen.revision)]
       ]),
-      "".concat(id, " keeps its name, tags, playlist, schedules and history on the new device. ").concat(withId, " is archived as replaced, and any key ").concat(id, " held retires after a fifteen-minute grace window.")
+      "".concat(id, " keeps its name, tags, playlist, schedules and history on the new device. ").concat(withId, " is archived as replaced and keeps the previous device, if any."),
+      "Check screen show ".concat(withId, " before deleting the archive. If deletable is false, leave it archived.")
     ].join("\n")
   };
 }, true);
@@ -3226,7 +3254,7 @@ function registerScreenCommands(root, bind) {
   screen.command("unarchive").description("Restore an archived screen").argument("<id>", "Screen identifier").option("--expect-rev <REVISION>", "Optionally require this resource revision", revision).action(bind(handleScreenUnarchive));
   screen.command("suspend").description("Show a notice on a screen instead of its content, until screen resume").argument("<id>", "Screen identifier").requiredOption("--message <TEXT>", "Set the notice the screen shows, 1 to 280 characters; line feeds are kept (required)", suspendMessageOption).option("--expect-rev <REVISION>", "Optionally require this resource revision", revision).action(bind(handleScreenSuspend));
   screen.command("resume").description("End a screen's suspension so it shows its own content again").argument("<id>", "Screen identifier").option("--expect-rev <REVISION>", "Optionally require this resource revision", revision).action(bind(handleScreenResume));
-  screen.command("delete").description("Delete a screen").argument("<id>", "Screen identifier").option("--expect-rev <REVISION>", "Optionally require this resource revision", revision).action(bind(handleScreenDelete));
+  screen.command("delete").description("Delete an unpaired screen or one reset on the device").argument("<id>", "Screen identifier").option("--expect-rev <REVISION>", "Optionally require this resource revision", revision).action(bind(handleScreenDelete));
   screen.command("rotate-public-id").description("Rotate a screen's public identifier").argument("<id>", "Screen identifier").option("--expect-rev <REVISION>", "Optionally require this resource revision", revision).action(bind(handleScreenRotatePublicId));
   const link = screen.command("link").description("Give a screen a Player URL for a browser that keeps no storage, such as a vMix or OBS browser source");
   addCommandNotes(link, "Screen links:\n  A screen link is the Player URL (https://play.<domain>/player/#screen=...) that\n  opens one screen in a browser that keeps no storage. Pair the screen once with\n  its code, create the link, paste it into the browser source. The URL is a\n  credential: open it in one place, and replace it when it leaks.");
@@ -3234,9 +3262,9 @@ function registerScreenCommands(root, bind) {
   link.command("show").description("Print the screen's link and its Player URL").argument("<id>", "Screen identifier").action(bind(handleScreenLinkShow));
   link.command("delete").description("Turn the screen's link off; its URL stops working at once").argument("<id>", "Screen identifier").option("--expect-rev <REVISION>", "Optionally require this screen revision", revision).action(bind(handleScreenLinkDelete));
   const recover = screen.command("recover").description("Reconnect a display that reports this screen's identifiers").argument("<id>", "Screen identifier").option("--expect-rev <REVISION>", "Require the current resource revision", revision).action(bind(handleScreenRecover));
-  addCommandNotes(recover, "Recovery reconnects a display that lost its stored identity and now reports this screen's hardware identifiers while pairing. Nothing is rebound until this command confirms it: the screen keeps its label, playlist, timezone, schedules, and history; the display's new key replaces the previous one, which retires after a fifteen-minute grace window. screen show reports the offer as recovery_pending with its deadline and, when the server reports it, the platform, model, firmware, and manufacturer of the display asking to reconnect. Compare the reported model and firmware with the display you expect before confirming: a display's identifiers can be read by any application running on it, so the offer alone does not prove which display is asking. The service refuses offers while the screen's current player is still online and limits how many offers each screen receives. Recovery never crosses projects.");
+  addCommandNotes(recover, "Recovery reconnects a display that lost its stored identity and now reports this screen's hardware identifiers while pairing. On confirmation the screen keeps its label, playlist, timezone, schedules and history and uses the new key. The previous key moves to a separate archived screen marked replaced. An archived screen stays archived until screen unarchive. screen show reports the offer as recovery_pending with its deadline and, when the server reports it, the platform, model, firmware, and manufacturer of the display asking to reconnect. Compare the reported model and firmware with the display you expect before confirming: a display's identifiers can be read by any application running on it, so the offer alone does not prove which display is asking. The service refuses offers while the screen's current player is still online and limits how many offers each screen receives. Recovery never crosses projects.");
   addCommandExamples(recover, "screenrig screen show scr_LOBBY", "screenrig screen recover scr_LOBBY");
-  screen.command("replace").description("Move the device paired as another screen onto this screen, keeping its settings and history").argument("<id>", "Screen to keep: it keeps its name, playlist, schedules and history").requiredOption("--with <ID>", "Screen whose paired device takes over this screen; it is archived (required)").option("--expect-rev <REVISION>", "Optionally require this resource revision of the screen to keep", revision).action(bind(handleScreenReplace));
+  screen.command("replace").description("Swap devices, keep this screen's settings and history, and archive the other screen").argument("<id>", "Screen to keep: it keeps its name, playlist, schedules and history").requiredOption("--with <ID>", "Screen whose paired device takes over this screen; it is archived (required)").option("--expect-rev <REVISION>", "Optionally require this resource revision of the screen to keep", revision).action(bind(handleScreenReplace));
   screen.command("reload").description("Ask a screen's player, or a fleet's players, to reload").argument("[id...]", "Screen identifier; several ids target those screens in one fleet request").option("--tag <TAG>", "Target every active screen carrying this tag", screenTagOption).addOption(folderSelector()).addOption(audienceSelector()).option("--expires-in <DURATION>", "How long the reload waits for an offline screen to come online: 60s to 24h, such as 30m or 2h (default 24h)", expiresInOption).option("--expect-rev <REVISION>", "Optionally require this resource revision", revision).action(bind(handleScreenReload));
   screen.command("toast").description("Show a temporary message on a screen or a fleet of screens").argument("[id...]", "Screen identifier; several ids target those screens in one fleet request").option("--tag <TAG>", "Target every active screen carrying this tag", screenTagOption).addOption(folderSelector()).addOption(audienceSelector()).requiredOption("--text <TEXT>", "Set the screen message (required)").addOption(new Option("--level <LEVEL>", "Set toast level").choices(["error", "alert", "info"]).default("info")).option("--duration-ms <MS>", "Show the message for 2000\u201360000 milliseconds", toastDuration).action(bind(handleScreenToast));
   screen.command("identify").description("Show a screen's name over its content for a while, to find it on site").argument("<id>", "Screen identifier").option("--duration <DURATION>", "How long the overlay stays up: 2s to 10m, such as 30s or 1m30s (default 60s)", identifyDurationOption).action(bind(handleScreenIdentify));

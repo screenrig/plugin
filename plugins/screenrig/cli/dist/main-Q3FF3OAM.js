@@ -140,7 +140,7 @@ var COMMAND_BUNDLES = {
   ads: () => import("./ads-4FHEUEWZ.js"),
   media: () => import("./media-NRDYY7KY.js"),
   playlists: () => import("./playlists-7TOEU3VF.js"),
-  screens: () => import("./screens-YKKCRR4M.js"),
+  screens: () => import("./screens-XA5TT55P.js"),
   monitoring: () => import("./monitoring-3MMYH7IW.js"),
   integrations: () => import("./integrations-IBLSPR37.js"),
   migrate: () => import("./migrate-PKT3KPCV.js"),
@@ -403,7 +403,7 @@ async function executeCommand(argv, runtime) {
     }
   }
   if (tree.helpRequested()) {
-    const { registerGuidance } = await import("./register-guidance-YROBGAST.js");
+    const { registerGuidance } = await import("./register-guidance-BYWWH3RP.js");
     registerGuidance(tree.root);
     const help = describeHelp(tree.selected(), tree.inventoryRequested());
     return { envelope: successEnvelope(help), exitCode: ExitCode.Success, human: help.usage, output: "help" };
