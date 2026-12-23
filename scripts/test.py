@@ -963,6 +963,20 @@ class TaughtSurfaceTests(unittest.TestCase):
 class DocsOnlyTests(unittest.TestCase):
     """Documentation refresh preserves executable bytes and provenance."""
 
+    def test_installed_guides_distinguish_agreement_coverage_from_screen_count(self) -> None:
+        for folder in ("screenrig", "screenrig-agents", "screenrig-directory"):
+            with self.subTest(folder=folder):
+                installed = ROOT / "plugins" / folder
+                for document in ("README.md", "skills/screenrig/SKILL.md"):
+                    text = " ".join((installed / document).read_text().split())
+                    for phrase in ("unlimited screens", "annual", "USD", "agreed scope", "invoice only"):
+                        self.assertIn(phrase, text, document)
+                self.assertIn("feature_not_in_plan", text)
+                self.assertIn("Enterprise agreement", text)
+                if folder != "screenrig-directory":
+                    self.assertIn("permission from the paired Player", text)
+                    self.assertIn('capabilities["device.serial"]', text)
+
     def run_builder(self, *args: str) -> int:
         with patch.object(sys, "argv", ["build-plugin.py", *args]):
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):

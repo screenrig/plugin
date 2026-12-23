@@ -222,7 +222,7 @@ exported.
 
 A kiosk-installed Linux Player or a Windows Player drives 2 to 12 displays as
 one wall. A wall or playlist format of 2 or 3 displays needs Plus. For 4 to
-12 displays, use Enterprise with the Venue pack. A schedule entry, campaign
+12 displays, use Enterprise. A schedule entry, campaign
 or fleet schedule locked to display 2 or higher needs Plus. A plan without
 the feature returns `feature_not_in_plan`. Set the wall with `screenrig screen
 wall set SCREEN_ID --outputs HDMI-A-1,HDMI-A-2 --arrangement row|column|grid

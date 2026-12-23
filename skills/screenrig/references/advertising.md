@@ -29,10 +29,12 @@ the server's answer wins over anything cached. Flags and examples:
 
 ## Selling
 
-Selling needs Plus. The serving fee comes out of the seller's side: 30% on Plus,
-20% on Premium and Education, 10% on Enterprise. After a downgrade a network
-keeps serving, and opting screens out, disabling slots and revoking memberships
-stay open.
+Selling starts on Plus. The seller pays a serving fee of 30% on Plus or
+20% on Premium and Education. For Enterprise, check the agreement and the
+seller's statement. Use `ads reports delivery` to check gross earnings,
+the fee and net earnings. After a
+downgrade a network keeps serving, and opting screens out, disabling slots
+and revoking memberships stay open.
 
 Opt screens in with `ads inventory update`, set the network and default rate
 (`ads network create|rate`), define slots (`ads slots create|update`; `--vast-tag-url`
@@ -48,8 +50,8 @@ audience estimate for a screen; reports then show `estimated_impressions`
 
 ## Direct campaigns
 
-A direct campaign (Premium) is the seller's own deal with an advertiser who does not use
-screenRIG. It plays on the project's opted-in screens and moves no money: the
+A direct campaign (Premium and above) is the seller's own deal with an
+advertiser. It plays on the project's opted-in screens and moves no money: the
 seller bills the advertiser, and the recorded `price` (`cpm` or `flat` with a
 currency) only values the report. `ads direct create FILE` takes `name`,
 `advertiser`, an optional `category`, the flight, `media_ids` (the project's own
@@ -69,6 +71,11 @@ ready images or videos), an optional `goal_plays` and targeting (`screen_ids`,
 - `ads direct report ID --format csv` is the advertiser's proof: plays against the
   goal, pace, value and rows by day, screen and media. `ads reports fill` shows
   how the project's ad slots were filled and why the rest were not.
+- If the seller's Enterprise agreement includes advertising order reconciliation,
+  use **Direct campaigns** in the dashboard to link a CRM order, share an
+  aggregate delivery report with an invited buyer or schedule one no-charge
+  replacement flight for a settled shortfall. Check completed plays against
+  the goal. Amazon Data Firehose feeds, where included, report starts.
 
 ## Payment and payouts
 

@@ -263,7 +263,7 @@ replacement or delete the screen named by `replaced_by` to release an archive.
 | An outside system pushing data a card shows (a CMS, Zapier, a point of sale, a script) | card webhook: `kv webhook create --card crd_ID --map FILE`; the sender POSTs JSON to its url, and a vendor that signs its posts (GitHub, Stripe, Shopify, Slack) verifies with `--verify` ([playlists](references/playlists.md#card-webhooks)) |
 | Touch or other input, a peripheral, an exact look no card has, a wall panel that dims, sleeps and wakes, or a device on the screen's network | application: try it with `app dev`, then `app upload` and an `application` primitive ([SDK](https://screenrig.ai/docs/sdk.md?utm_source=github&utm_medium=package&utm_campaign=tof-libs): `screenrig.device` drives the display, presence, volume keys and hardware; apps may call `http://` addresses on Android) |
 | Live video, a web page or a Google/Microsoft document, background music | `stream` or `iframe` primitive; playlist soundtrack ([playlists](references/playlists.md)) |
-| A Linux or Windows Player driving 2 to 12 displays as one wall (2 or 3 need Plus, 4 to 12 need Enterprise with the Venue pack), or one Linux screen turned to portrait | `screen wall set` (one output with `--rotation 90` rotates a single screen), then a playlist with `format` and primitive `displays` for a wall, or `playlist init --screen-id` for a rotated screen ([playlists](references/playlists.md#video-walls)) |
+| A Linux or Windows Player driving 2 to 12 displays as one wall (2 or 3 need Plus, 4 to 12 need Enterprise), or one Linux screen turned to portrait | `screen wall set` (one output with `--rotation 90` rotates a single screen), then a playlist with `format` and primitive `displays` for a wall, or `playlist init --screen-id` for a rotated screen ([playlists](references/playlists.md#video-walls)) |
 | A panel that changes with the video beside it, alternates on a timer or switches on live data, while the rest of the page plays on | `container` primitive holding cards and images ([playlists](references/playlists.md#containers)) |
 | A footer ticker or header logo over the page, on the same screen | strip: a playlist with `--format-region`, shown by a level that `covers` that region ([playlists](references/playlists.md#strips)) |
 | The same layout with staff-filled text, a photo or a link (brand rules, quick notices) | template (Premium): `fields` and `locked` on a playlist, then `playlist create --from-template` ([playlists](references/playlists.md#templates)) |
@@ -301,7 +301,11 @@ and `.screen` on every Player, stops work on `screenrig.onVisibility`, reads
 A scanner, camera, sound level, serial port, GPIO line (`pull` for a button,
 `idle` for a relay), Bluetooth LE device, printer, IR remote or emitter, UDP
 show-control message or a BrightSign HDMI input is `screenrig.device`; check
-`supports()` and `capabilities` first. Which Player has which is the
+`supports()` and `capabilities` first. Real serial ports require an Enterprise
+agreement that includes serial control and permission from the paired Player.
+Check `capabilities["device.serial"]` before opening or reopening a port. The
+Player closes open ports when access ends. Built-in display power controls
+are separate. Which Player has which is the
 [hardware matrix](https://screenrig.ai/docs/hardware.md?utm_source=github&utm_medium=package&utm_campaign=tof-libs).
 
 To follow an MQTT broker, the app bundles `mqtt.js` and connects over WebSocket
@@ -764,9 +768,9 @@ only from a `fixed` response, naming `fixed_in`.
   Over either cap the answer is 429 `rate_limited` with
   `error.retry_after_seconds` (up to an hour; under a minute when the minute
   refused it): wait that long once, rerun the same command once, never loop, and
-  tell the user. When the hour refused it, tell the user the plan's hourly cap
-  and the larger one the error detail names, so they can choose to wait or
-  upgrade. A request the minute refuses does not spend the hour.
+  tell the user. For an hourly refusal, report the actual cap and retry time.
+  Mention a higher limit only if the error identifies one. A request the
+  minute refuses does not spend the hour.
   `screenrig billing usage` shows storage against the plan limit, the requests
   a minute and an hour (`agent_requests_per_minute`, `agent_requests_per_hour`)
   and the live agents, people and API keys (`live_agents`, `people`,
@@ -787,20 +791,25 @@ only from a `fixed` response, naming `fixed_in`.
   `feature_not_in_plan`), with `error.required_plan` naming a plan with room
   when one has it: do not retry. Tell the user to disconnect an agent nobody
   uses, remove a member or revoke an invitation or API key it no longer needs,
-  or move to that plan.
+  or discuss the indicated plan with the organization admin.
 - **Storage.** Each plan includes a fixed amount (1 GB on Standard, 100 GB on
   Plus, 1,000 GB on Premium and Education, 10,000 GB on Enterprise). An upload
   that would exceed it answers 413 `quota_exceeded`: delete unused content or
   change plan, and do not retry the upload. Stored content keeps playing, and
   card data and key/value writes are never refused for storage.
-- `feature_not_in_plan` (HTTP 402) means the project's plan does not include the
-  feature. Do not retry. Tell the user which plan
-  includes it (`error.required_plan`: `plus`, `premium` or `enterprise`), point
-  them at [pricing](https://screenrig.ai/pricing?utm_source=github&utm_medium=package&utm_campaign=tof-libs), and carry on with
-  what the current plan allows. An organization admin buys Plus or Premium in
-  the dashboard and pays by card a year in advance; Enterprise is quoted
-  (contact us). `screenrig project capabilities` lists each
-  feature and its plan. Plus adds team invitations, recent project activity,
+- `feature_not_in_plan` (HTTP 402) means this project cannot use that
+  feature. Do not retry. Check `enabled` in `screenrig project capabilities`.
+  `error.required_plan` names the minimum plan. An Enterprise agreement may
+  already be in place without this feature. Explain the gap and carry on
+  with what is enabled.
+- [Pricing](https://screenrig.ai/pricing?utm_source=github&utm_medium=package&utm_campaign=tof-libs).
+  Standard is free. Every plan includes unlimited screens. Never suggest
+  changing plans to add screens. Plus and Premium are paid annually by card
+  in the dashboard. Enterprise has a custom annual quote in USD for the
+  agreed scope, payable by invoice only. An optional roadmap covers AI-assisted
+  feature development with a fixed scope and no hourly fees. Bronze, Silver
+  and Gold resellers pay by invoice after each month with charges.
+- Plus adds team invitations, recent project activity,
   review decisions, campaigns, weighted rotation, takeovers, video walls of 2 or 3
   displays, alert routing to Slack and Telegram, reports, media sync, uploaders,
   API keys, proof of play (receipts for 72 hours, 90 days on Enterprise, and daily
@@ -809,12 +818,13 @@ only from a `fixed` response, naming `fixed_in`.
   connected sources, screen scope, data conditions, CAP alerts, PDF log exports,
   single sign-on, the audit log, playlist templates, the Library, the schedule
   calendar across folders, tags and campaigns, playlist revision restore, the
-  screen map and direct campaigns; Enterprise adds BI dashboards, alerts to
+  screen map and direct campaigns. Enterprise includes BI dashboards, alerts to
   Microsoft Teams and PagerDuty, live view, schedule import, per-screen keyed
-  data and SCIM, its governance pack protected folders and schedule change
-  control, and its Venue pack the Momentus source and walls of 4 to 12 displays. What a project already set up keeps running on any plan, and
-  ending, turning off or deleting it is always allowed. No plan limits how many screens
-  a project has, so never suggest a plan to add screens.
+  data, SCIM, protected folders, schedule change control, the Momentus source
+  and walls of 4 to 12 displays. Serial control, Amazon Data Firehose play
+  feeds, advertising order reconciliation and client management require
+  explicit coverage in the Enterprise agreement. After a plan change, check
+  access again before promising that a feature will keep running.
 - Never expose secrets: credentials of any kind, authentication headers, cookies, signed
   URLs and webhook secrets stay out of conversation, files and logs, and a
   sign-in address and code, invitation link or fleet-link URL goes only to the

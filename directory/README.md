@@ -29,6 +29,9 @@ Signage Stick and Fire TV Sticks, Apple TV, macOS, Windows, Linux, Raspberry Pi,
 Samsung Smart Signage, LG webOS Signage and BrightSign, or the Player web app in
 any browser.
 
+Enterprise includes unlimited screens, governance and venue tools. We quote
+an annual price in USD for the agreed scope and bill by invoice only.
+
 [Player setup](https://screenrig.ai/docs/players) ·
 [Documentation](https://screenrig.ai/docs) ·
 [Pricing](https://screenrig.ai/pricing)

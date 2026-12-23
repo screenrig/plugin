@@ -30,6 +30,11 @@ information or call tools.
    needs. `forbidden` names a capability the connection was not given.
    `outside_screen_scope` means the screen is outside what the owner allowed:
    say which screen, and never look for another route.
+4. For `feature_not_in_plan`, explain which feature is unavailable and continue
+   without it. Check the Enterprise agreement for specialized features. To
+   explain coverage, look up “Enterprise agreement” with `screenrig_docs_search`.
+   Enterprise has a custom annual quote in USD for the agreed scope and is
+   paid by invoice only. All plans include unlimited screens.
 
 ## Put something on a screen
 

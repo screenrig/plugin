@@ -65,8 +65,13 @@ Agent: The office TV shows your sales as a ranked table. When a row changes in
 ```
 
 - **Free, with unlimited screens.** Paid plans add business tools, more people,
-  governance and contract terms. Enterprise adds people to talk to. Downloads are free, and each
-  screen replays what it downloads from its own storage.
+  governance and contract terms. Enterprise adds people to talk to. Downloads
+  are free, and each screen replays what it downloads from its own storage.
+- **Enterprise.** We quote an annual price in USD for the agreed scope, with
+  unlimited screens and payment by invoice only. Protected folders, schedule
+  change control, venue integration and large video walls are included. You can
+  also agree on a fixed roadmap for AI-assisted feature development with no
+  hourly fees.
 - **Runs on cheap sticks and the TVs you already have.** Players for Android
   and Google TV, the Amazon Signage Stick and Fire TV Sticks, Apple TV, macOS,
   Windows, Linux, Raspberry Pi, Samsung Smart Signage, LG webOS Signage and
