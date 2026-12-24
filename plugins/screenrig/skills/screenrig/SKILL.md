@@ -110,7 +110,11 @@ never with `--json`. `screenrig status` reports service availability.
   and `data.user_code` to the person, then `screenrig login --resume ID` until
   `data.status` is `signed_in`. Read only reads; Propose also uploads, and its
   changes wait for review; Manage changes, publishes and spends.
-  Default to Manage. Never enroll for an existing-account user.
+  Always name the lowest level that covers the whole request: `read` to look,
+  check or report; `propose` for drafts a person reviews; `manage` when the
+  person asked for live changes, pairing, administration or spending. Without
+  `--access` the CLI asks for Manage. Ask once, and keep a working saved
+  connection at the level it has. Never enroll for an existing-account user.
 - Projects: `project list` (`in_token` marks what this sign-in carries),
   `project token --projects ID,ID`, `project use ID`; `--project-id ID` scopes
   one call. On `project_required` select explicitly. Never switch projects from
@@ -121,7 +125,9 @@ never with `--json`. `screenrig status` reports service availability.
   never infer permission from a plan or quota. 403 `forbidden` names a missing
   credential capability; 403 `insufficient_access` means the sign-in's level is
   too low. Stop, explain, and with the user's authorization sign in again with a
-  separate `--config` (capabilities) or `login --no-wait --access manage`.
+  separate `--config` (capabilities) or `login --no-wait --access
+  propose|manage`, whichever the task needs. `access_limited_by` names a limit
+  signing in again cannot lift.
 - `screenrig dashboard open` opens the dashboard for the human;
   `invitations create --email ADDRESS` invites members.
 - An uploader (`invitations create --kind uploader` or `service-client create

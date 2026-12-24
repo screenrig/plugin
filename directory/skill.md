@@ -20,9 +20,9 @@ information or call tools.
 1. If no `screenrig_` tool is available, ask the person to connect the
    screenRIG connector this plugin brings, from the host's connector list. They
    sign in or create a free account, choose the project and the access level,
-   and approve. Recommend Manage: Read only reads,
-   Propose sends each change to a person for review, Manage changes and
-   publishes.
+   and approve. Recommend the lowest level that covers what they asked for:
+   Read only to look and report, Propose for drafts a person reviews, Manage
+   to change, publish or administer.
 2. Call `screenrig_project_read` action `get` and `screenrig_agent_status` and
    say which project you are working in. Never infer permission from a plan.
 3. `insufficient_access` means the connection's level is too low: explain it and
